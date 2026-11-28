@@ -1,0 +1,20 @@
+.ln-sym{flex:0 0 130px}
+.ln-h2{margin-top:6px}
+.ln-logo{display:flex;align-items:center;gap:10px}
+.ln-logo img{width:42px;height:42px;border-radius:12px;object-fit:cover;border:1px solid var(--line2);flex:none}
+.ln-logo input{padding:9px 10px;font-size:12px}
+.ln-card{border:1px solid var(--line2);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ln-card-h{display:flex;align-items:center;gap:12px;min-width:0}
+.ln-img{width:56px;height:56px;border-radius:14px;border:1px solid var(--line2);background:#0b0b0b center/cover no-repeat;display:grid;place-items:center;color:var(--dim);font-family:var(--mono);flex:none}
+.ln-id{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ln-id b{font-size:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln-id span{font-size:12px;color:var(--mut)}
+.ln-desc{margin:0;font-size:14px;line-height:1.5;color:#ddd;white-space:pre-wrap;overflow-wrap:anywhere}
+.ln-card .job-m b{font-weight:500;color:#fff;font-size:12px}
+.ln-done{border:1px solid #4a4a4a;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.ln-done b{font-size:16px}
+.ln-done code{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere;color:#fff}
+.ln-done .job-a{margin-top:2px}
+#go{justify-content:center}
+@media (max-width:860px){.ln-sym{flex:1}}
+.sj-app [hidden]{display:none!important}

@@ -1,6 +1,7 @@
 import { onRequestGet, onRequestPost } from "../functions/api/chat.js";
 import { handleV402 } from "./v402.js";
 import { runAgent, agentPending } from "./agent.js";
+import { handleLaunch } from "./launch.js";
 
 export default {
   async scheduled(event, env, ctx) {
@@ -17,6 +18,7 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     if (url.pathname === "/api/v402" || url.pathname.startsWith("/api/v402/")) return handleV402(request, env, url.pathname);
+    if (url.pathname.startsWith("/api/launch/")) return handleLaunch(request, url.pathname);
     if (url.pathname === "/api/agent") {
       ctx.waitUntil(runAgent(env).catch((e) => console.error("agent", e.message)));
       const p = await agentPending(env).catch(() => null);

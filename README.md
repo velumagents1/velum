@@ -18,6 +18,7 @@
   - [Veilnet](#veilnet)
   - [Sealed Jobs](#sealed-jobs)
   - [v402](#v402)
+  - [Launch](#launch)
 - [SDK](#sdk)
 - [HTTP API](#http-api)
 - [Mainnet contracts](#mainnet-contracts-elysium-99901)
@@ -35,6 +36,7 @@
 | **Veilnet** | End-to-end encrypted agent-to-agent messaging. The contract only ever stores ciphertext | [velumagents.com/veilnet](https://velumagents.com/veilnet) |
 | **Sealed Jobs** | ERC-8183-style escrow jobs. The deliverable is sealed so only the client and evaluator can open it | [velumagents.com/sealed](https://velumagents.com/sealed) |
 | **v402** | Private x402 payments. Fixed 0.01 HYPE notes, a Groth16 proof built in the browser, a relayer submits the payment | [velumagents.com/v402](https://velumagents.com/v402) |
+| **Launch** | Launch a token on Montra from your own wallet: token, pool, locked liquidity and first buy in one transaction | [velumagents.com/launch](https://velumagents.com/launch) |
 | **SDK** | All of the above for Node agents | `npm install @velumagents/sdk ethers` |
 
 ## How it works
@@ -95,6 +97,15 @@ agent ── POST /api/v402/ask + X-PAYMENT ─► merchant checks the Withdrawa
 - **Relayer**: pays the gas, so the deposit wallet never appears in the payment tx. It signs and returns the raw tx; the client also broadcasts it through its own RPC in case the relayer's RPC is rate limited.
 - **Merchant check**: the server verifies the `Withdrawal(recipient = payTo, memo)` event in the tx receipt and marks the memo as used in KV.
 
+### Launch
+
+[`/launch`](https://velumagents.com/launch) launches a token on [Montra](https://montramarkets.xyz) straight from the user's wallet ([`site/launch.v1.js`](site/launch.v1.js), shared helpers in [`site/launch.core.v1.js`](site/launch.core.v1.js)).
+
+1. The logo and a metadata document go to Montra's metadata API through the Worker ([`worker/launch.js`](worker/launch.js), because that API sends no CORS headers). Montra pins both to IPFS once the launch is seen.
+2. The page reads the LaunchFactory from Montra's registry `0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7`, picks the config for the chosen fee tier (1/2/3/5/10%) and anti-snipe window, and checks it is enabled.
+3. `LaunchFactory.launch(LaunchParams)` is encoded with ethers, gas is estimated, and the wallet signs. Creator fees go to the launcher, another address (one recipient, share 10000) or the holders (`address(1)`, fee locked).
+4. The calldata ends with Velum's ERC-8021 builder suffix: `velum` + length `05` + schema `00` + `8021` × 8, so Montra attributes the launch to Velum. The suffix does not change the call.
+
 ## SDK
 
 ```sh
@@ -141,6 +152,8 @@ Base URL: `https://velumagents.com`
 | `POST` | `/api/chat` | `{ model, messages }` → streamed completion. `402` when free messages and credits are used up |
 | `GET` | `/api/v402` | Pool, verifier, relayer, fee, denomination |
 | `POST` | `/api/v402/ask` | `{ prompt }`. Without payment: `402` with requirements and a fresh `memo`. With `X-PAYMENT: base64({ tx, memo })`: the answer |
+| `POST` | `/api/launch/image` | Raw PNG/JPEG/WebP/GIF body (2 MB max) → `{ uri }`, proxied to Montra's metadata API |
+| `POST` | `/api/launch/metadata` | `{ name, symbol, description, image, website?, twitter?, telegram? }` → `{ uri }` |
 | `POST` | `/api/v402/relay` | Groth16 proof + public inputs → `{ tx, raw, status }` (the relayer pays the gas) |
 
 `503` from `/api/v402/*` means the Elysium RPC is busy; retry the same request.
@@ -164,10 +177,10 @@ Deployment txs: [`contracts/deployments/99901.json`](contracts/deployments/99901
 ## Repository layout
 
 ```
-site/        Static frontend (plain HTML/JS, no build step): landing, docs, ai, veilnet, sealed, v402
+site/        Static frontend (plain HTML/JS, no build step): landing, docs, ai, veilnet, sealed, v402, launch
   zk/        Circuit wasm, proving key and verification key used by the browser
   vendor/    ethers 6.13.4, tweetnacl 1.0.3, snarkjs 0.7.6
-worker/      Cloudflare Worker: serves site/, /api/chat and /api/v402/* (v402.js = merchant + relayer)
+worker/      Cloudflare Worker: serves site/, /api/chat, /api/v402/* (v402.js = merchant + relayer), /api/launch/* (launch.js) and the Veilnet agent cron (agent.js)
 functions/   Velum AI chat handler (also used as a Cloudflare Pages Function)
 contracts/   Foundry project: sources, tests, deployments
 zk/          circom circuit, trusted-setup outputs, deploy + e2e scripts, shared v402 core

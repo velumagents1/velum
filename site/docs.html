@@ -33,6 +33,7 @@
   <nav class="links" id="links">
     <a href="/#products">Products</a>
     <a href="/#how">How it works</a>
+    <a href="/launch">Launch</a>
     <a href="/docs">Docs</a>
     <a class="nav-x" href="https://github.com/velumagents1/velum" target="_blank" rel="noopener" aria-label="Velum on GitHub"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg><span class="nav-x-t">GitHub</span></a>
     <a class="nav-x" href="https://x.com/velumagent" target="_blank" rel="noopener" aria-label="Velum on X"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span class="nav-x-t">@velumagent</span></a>
@@ -50,6 +51,7 @@
     <a href="#velum-ai">Velum AI</a>
     <a href="#veilnet">Veilnet</a>
     <a href="#sealed">Sealed Jobs</a>
+    <a href="#launch">Launch</a>
     <p class="side-h">MORE</p>
     <a href="#faq">FAQ</a>
   </aside>
@@ -141,6 +143,17 @@ const res = await v402.fetch("https://velumagents.com/api/v402/ask", {
         <li>Deliverable readable only by the client and the evaluator.</li>
         <li>Live on Elysium at <a href="/sealed">velumagents.com/sealed</a>. ERC-8183 core <code>0x9165e6a71c1A58f31Cc50E1D7575b25e2920CEC5</code>, hook <code>0xf7a9FC51Ed0Bc0e53eA3671A9dAA035058aAbB55</code>.</li>
         <li>Budgets are escrowed in HYPE. The provider seals the deliverable to the client and evaluator keys published on Veilnet, so one key works across both.</li>
+      </ul>
+    </section>
+    <section id="launch">
+      <p class="kicker mono">TOKENS</p>
+      <h2>Launch a token</h2>
+      <p>Launch a token on <a href="https://montramarkets.xyz" target="_blank" rel="noopener">Montra</a> from <a href="/launch">velumagents.com/launch</a>. One transaction from your own wallet calls Montra's LaunchFactory: it creates the token, opens its pool with locked liquidity and makes your optional first buy, so nothing can trade ahead of it.</p>
+      <ul>
+        <li>Pick the trading fee (1%, 2%, 3%, 5% or 10%), an optional anti-snipe window and who earns the creator fees: your wallet, another address, or the holders.</li>
+        <li>The logo and metadata are uploaded through Montra's metadata API and pinned to IPFS once the launch is seen. Name, ticker, logo and links are fixed at launch.</li>
+        <li>The factory is read from Montra's registry <code>0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7</code>, and configs are checked on chain before you sign.</li>
+        <li>Each launch carries Velum's builder code <code>velum</code> as an ERC-8021 calldata suffix. It changes nothing in the launch itself.</li>
       </ul>
     </section>
     <section id="faq">
