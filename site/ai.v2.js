@@ -1,7 +1,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const LABELS = { "claude-haiku": "Claude Haiku 4.5", "gpt-4.1-mini": "GPT-4.1 mini", "deepseek-v3.1": "DeepSeek V3.1", "llama-3.3-70b": "Llama 3.3 70B", "qwen3-235b": "Qwen3 235B" };
-  const S = { model: sessionStorage.getItem("velum:model") || "claude-haiku", history: [], busy: false, remaining: null, balance: null, credits: null, prices: {} };
+  const S = { pass: localStorage.getItem("velum:pass") || null, holder: null, model: sessionStorage.getItem("velum:model") || "claude-haiku", history: [], busy: false, remaining: null, balance: null, credits: null, prices: {} };
   const CHAIN = { id: 99901, hex: "0x1863d", rpc: "https://rpc.elysium.kinetiq.xyz", explorer: "https://elyscan.live" };
   const toHex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, "0")).join("");
   function accessKey() {
@@ -10,6 +10,9 @@
     return k;
   }
   async function accountOf(k) { return "0x" + toHex(new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(k.match(/../g).map((b) => parseInt(b, 16)))))); }
+  const hdrs = (o = {}) => ({ ...o, "x-velum-key": accessKey(), ...(S.pass ? { "x-velum-pass": S.pass } : {}) });
+  const passMessage = (address, day) => `Velum holder pass\n\nWallet: ${address}\nIssued: ${day}\n\nSigning proves this wallet holds $VELUM so Velum can unlock holder limits. It costs no gas and sends no transaction.`;
+  const tok = (wei) => Math.floor(Number(BigInt(wei) / 10n ** 15n) / 1000).toLocaleString("en-US");
   const fmt = (wei) => { const n = Number(BigInt(wei)) / 1e18; return n === 0 ? "0" : n < 0.0001 ? n.toExponential(2) : n.toFixed(4).replace(/\.?0+$/, ""); };
 
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -52,13 +55,17 @@
     if (n !== undefined) S.remaining = n;
     const el = $("remaining"), r = S.remaining;
     el.textContent = r == null ? "free preview" : `${r} free messages left today`;
+    el.append(" · ");
+    const hl = document.createElement("a"); hl.id = "hlink"; hl.textContent = S.holder?.tier ? `${S.holder.tier} pass` : "$VELUM holder?"; hl.onclick = openHolder; el.append(hl);
     if (S.credits) {
       el.append(" · ");
       const a = document.createElement("a"); a.textContent = S.balance && BigInt(S.balance) > 0n ? `${fmt(S.balance)} HYPE credits` : "top up credits"; a.onclick = openCredits; el.append(a);
     }
   }
   async function loadInfo() {
-    const d = await (await fetch("/api/chat", { headers: { "x-velum-key": accessKey() } })).json();
+    const d = await (await fetch("/api/chat", { headers: hdrs() })).json();
+    if (d.holder?.error) { setPass(null); alert(d.holder.error); }
+    S.holder = d.holder && !d.holder.error ? d.holder : null; renderHolder();
     renderModels(d.models); S.credits = d.credits; S.prices = d.prices || {}; S.balance = d.balance;
     $("crbtn").hidden = !S.credits;
     setRemaining(d.remaining); renderCredits();
@@ -93,6 +100,31 @@
     finally { btn.disabled = false; }
   }
 
+  function openHolder() { renderHolder(); $("hd").hidden = false; }
+  function setPass(p) { S.pass = p; if (p) localStorage.setItem("velum:pass", p); else localStorage.removeItem("velum:pass"); if (!p) S.holder = null; }
+  function renderHolder() {
+    const h = S.holder;
+    $("hbtn").textContent = h?.tier ? "Holder ✓" : "Holder";
+    $("hd-state").textContent = !h ? "Not unlocked" : h.tier ? `${h.tier} · ${tok(h.balance)} $VELUM` : `${tok(h.balance)} $VELUM · need 1,000,000`;
+    $("hd-off").hidden = !S.pass; $("hd-go").textContent = S.pass ? "Sign again" : "Connect & sign";
+    setRemaining();
+  }
+  async function holderSign() {
+    const btn = $("hd-go");
+    if (!window.ethereum) return alert("No wallet found. Install MetaMask or Rabby.");
+    try {
+      btn.disabled = true; btn.textContent = "Sign…";
+      const { ethers } = await import("/vendor/ethers-6.13.4.min.js");
+      const [acc] = await window.ethereum.request({ method: "eth_requestAccounts" });
+      const addr = ethers.getAddress(acc), day = new Date().toISOString().slice(0, 10);
+      const sig = await window.ethereum.request({ method: "personal_sign", params: [ethers.hexlify(ethers.toUtf8Bytes(passMessage(addr, day))), acc] });
+      setPass(`${addr}.${day}.${sig}`);
+      btn.textContent = "Checking…";
+      await loadInfo();
+    } catch (e) { alert(e?.shortMessage || e?.message || String(e)); }
+    finally { btn.disabled = false; renderHolder(); }
+  }
+
   function add(role, text) {
     $("hero").style.display = "none";
     const m = document.createElement("div"); m.className = "msg " + role;
@@ -113,7 +145,7 @@
     const label = LABELS[S.model] || S.model;
     let acc = "";
     try {
-      const r = await fetch("/api/chat", { method: "POST", body: JSON.stringify({ model: S.model, messages: S.history }), headers: { "content-type": "application/json", "x-velum-key": accessKey() } });
+      const r = await fetch("/api/chat", { method: "POST", body: JSON.stringify({ model: S.model, messages: S.history }), headers: hdrs({ "content-type": "application/json" }) });
       if (!r.ok) { const e = await r.json().catch(() => ({})); if (e.balance !== undefined) S.balance = e.balance; if (e.remaining === 0) setRemaining(0); if (r.status === 402 && S.credits) openCredits(); throw new Error(e.error || `Request failed (${r.status})`); }
       if (r.headers.get("x-balance")) S.balance = r.headers.get("x-balance");
       setRemaining(Number(r.headers.get("x-remaining")));
@@ -149,6 +181,11 @@
   $("cr-close").onclick = () => ($("cr").hidden = true);
   $("cr").onclick = (e) => { if (e.target.id === "cr") $("cr").hidden = true; };
   $("cr-top").onclick = topUp;
+  $("hbtn").onclick = openHolder;
+  $("hd-close").onclick = () => ($("hd").hidden = true);
+  $("hd").onclick = (e) => { if (e.target.id === "hd") $("hd").hidden = true; };
+  $("hd-go").onclick = holderSign;
+  $("hd-off").onclick = () => { setPass(null); renderHolder(); loadInfo(); };
   $("cr-copy").onclick = async () => { await navigator.clipboard.writeText(accessKey()); $("cr-copy").textContent = "Copied"; setTimeout(() => ($("cr-copy").textContent = "Copy"), 1500); };
   $("cr-imp").onclick = () => {
     const k = (prompt("Paste your Velum access key") || "").trim().toLowerCase();

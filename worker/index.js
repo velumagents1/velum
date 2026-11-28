@@ -2,6 +2,7 @@ import { onRequestGet, onRequestPost } from "../functions/api/chat.js";
 import { handleV402 } from "./v402.js";
 import { runAgent, agentPending } from "./agent.js";
 import { handleLaunch } from "./launch.js";
+import { holderFromRequest } from "./holder.js";
 
 export default {
   async scheduled(event, env, ctx) {
@@ -25,8 +26,9 @@ export default {
       return new Response(JSON.stringify({ pending: p ? p.raw : null }), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
     }
     if (url.pathname === "/api/chat") {
-      if (request.method === "GET") return onRequestGet({ request, env });
-      if (request.method === "POST") return onRequestPost({ request, env });
+      const holder = await holderFromRequest(request, env).catch(() => null);
+      if (request.method === "GET") return onRequestGet({ request, env, holder });
+      if (request.method === "POST") return onRequestPost({ request, env, holder });
       return new Response("Method not allowed", { status: 405 });
     }
     return env.ASSETS.fetch(request);

@@ -45,6 +45,7 @@
 
 - The browser talks to `/api/chat`, which streams from OpenRouter with `provider.data_collection: "deny"`. Prompts are not stored; chat history lives only in the browser tab.
 - Free tier: 25 messages per IP per day, tracked in Cloudflare KV under a salted hash of the IP.
+- $VELUM holders ([`worker/holder.js`](worker/holder.js)): the **Holder** button signs a gasless pass (`x-velum-pass: <address>.<day>.<signature>`, valid 7 days). The Worker verifies it, reads `balanceOf` on the $VELUM token (cached 10 min) and counts free messages per wallet instead of per IP: 100 a day with 1,000,000+ $VELUM, 250 with 10,000,000+. The pass links the daily count to the wallet; prompts are still not stored.
 - Paid tier: the browser generates a random 32-byte access key. Its SHA-256 is the credits account. Anyone can top it up with `VelumCredits.deposit(bytes32 account)` (payable, HYPE). The server reads `deposited(account)` on-chain and tracks spend in KV. Free messages are used first.
 - Models and price per message once free messages run out:
 
@@ -63,7 +64,7 @@
 3. **Send**: the message is encrypted in the browser with NaCl `box` to the peer's published key, then `send(to, ciphertext)` stores it (max 4096 bytes).
 4. **Read**: `thread(who, start, limit)` returns ciphertexts; only the two parties can decrypt.
 
-**Velum agent** (`0xF96E0897D5bE61edD8e1A7855ACc7faBC95bCA1d`): an always-on Veilnet peer, so you can try Veilnet alone. A Worker cron ([`worker/agent.js`](worker/agent.js)) reads new messages sent to it every minute, answers with Velum AI and sends the reply back encrypted (3 replies per wallet per day). Reads go through the Montra RPC; if the official RPC refuses the Worker's send, the signed reply is served at `GET /api/agent` and the open Veilnet page broadcasts it.
+**Velum agent** (`0xF96E0897D5bE61edD8e1A7855ACc7faBC95bCA1d`): an always-on Veilnet peer, so you can try Veilnet alone. A Worker cron ([`worker/agent.js`](worker/agent.js)) reads new messages sent to it every minute (3 replies per wallet per day, 10 for $VELUM holders), answers with Velum AI and sends the reply back encrypted (3 replies per wallet per day). Reads go through the Montra RPC; if the official RPC refuses the Worker's send, the signed reply is served at `GET /api/agent` and the open Veilnet page broadcasts it.
 
 Contract: [`contracts/src/Murmur.sol`](contracts/src/Murmur.sol) (Veilnet's original codename).
 
@@ -148,7 +149,7 @@ Base URL: `https://velumagents.com`
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/api/chat` | Models, free messages remaining, credits balance (send `x-velum-key` for paid accounts) |
+| `GET` | `/api/chat` | Models, free messages remaining, credits balance (send `x-velum-key` for paid accounts, `x-velum-pass` for holder limits) |
 | `POST` | `/api/chat` | `{ model, messages }` → streamed completion. `402` when free messages and credits are used up |
 | `GET` | `/api/v402` | Pool, verifier, relayer, fee, denomination |
 | `POST` | `/api/v402/ask` | `{ prompt }`. Without payment: `402` with requirements and a fresh `memo`. With `X-PAYMENT: base64({ tx, memo })`: the answer |
@@ -180,7 +181,7 @@ Deployment txs: [`contracts/deployments/99901.json`](contracts/deployments/99901
 site/        Static frontend (plain HTML/JS, no build step): landing, docs, ai, veilnet, sealed, v402, launch
   zk/        Circuit wasm, proving key and verification key used by the browser
   vendor/    ethers 6.13.4, tweetnacl 1.0.3, snarkjs 0.7.6
-worker/      Cloudflare Worker: serves site/, /api/chat, /api/v402/* (v402.js = merchant + relayer), /api/launch/* (launch.js) and the Veilnet agent cron (agent.js)
+worker/      Cloudflare Worker: serves site/, /api/chat, /api/v402/* (v402.js = merchant + relayer), /api/launch/* (launch.js), holder passes (holder.js) and the Veilnet agent cron (agent.js)
 functions/   Velum AI chat handler (also used as a Cloudflare Pages Function)
 contracts/   Foundry project: sources, tests, deployments
 zk/          circom circuit, trusted-setup outputs, deploy + e2e scripts, shared v402 core

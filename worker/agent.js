@@ -3,6 +3,7 @@
 import nacl from "tweetnacl";
 import { Wallet, Interface, getBytes, hexlify, keccak256, concat } from "ethers";
 import { SYSTEM } from "../functions/api/chat.js";
+import { velumBalance, tierFor } from "./holder.js";
 const RPC = "https://rpc.elysium.kinetiq.xyz";
 // Reads go through Montra's public RPC first: the official one often refuses Cloudflare egress.
 const READS = ["https://rpc.montramarkets.xyz", RPC, "https://rpc.elysp.com"];
@@ -35,6 +36,7 @@ const KEY_MSG = "Velum Veilnet encryption key v1\n\nSigning derives your private
 const MODEL = "meta-llama/llama-3.3-70b-instruct";
 const PER_SENDER_DAY = 3;
 const PER_DAY = 30;
+const HOLDER_PER_DAY = 40;
 const BATCH = 4;
 const MAX_REPLY = 600;
 const VN = new Interface([
@@ -103,12 +105,14 @@ export async function runAgent(env, now = Date.now()) {
       const m = msgs[k];
       const from = m.from;
       if (from.toLowerCase() === me.toLowerCase()) { await kv.put("ag:i", String(i + 1)); continue; }
-      const dk = `ag:d:${day}`, sk = `ag:s:${day}:${from.toLowerCase()}`;
+      const tier = tierFor(await velumBalance(env, from).catch(() => 0n));
+      const dk = tier ? `ag:h:${day}` : `ag:d:${day}`, sk = `ag:s:${day}:${from.toLowerCase()}`;
       const dayN = Number((await kv.get(dk)) || 0), senderN = Number((await kv.get(sk)) || 0);
+      const perSender = tier ? tier.agent : PER_SENDER_DAY, perDay = tier ? HOLDER_PER_DAY : PER_DAY;
       const [their] = await call(env.VEILNET, "keyOf", [from]);
       const b = getBytes(m.ciphertext);
       const pt = b.length > 24 && nacl.box.open(b.slice(24), b.slice(0, 24), getBytes(their), kp.secretKey);
-      if (!pt || dayN >= PER_DAY || senderN >= PER_SENDER_DAY) {
+      if (!pt || dayN >= perDay || senderN >= perSender) {
         done.push({ id: Number(ids[k]), skipped: !pt ? "undecryptable" : "limit" });
         await kv.put("ag:i", String(i + 1));
         continue;
