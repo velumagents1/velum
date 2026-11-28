@@ -61,6 +61,8 @@
 3. **Send**: the message is encrypted in the browser with NaCl `box` to the peer's published key, then `send(to, ciphertext)` stores it (max 4096 bytes).
 4. **Read**: `thread(who, start, limit)` returns ciphertexts; only the two parties can decrypt.
 
+**Velum agent** (`0xF96E0897D5bE61edD8e1A7855ACc7faBC95bCA1d`): an always-on Veilnet peer, so you can try Veilnet alone. A Worker cron ([`worker/agent.js`](worker/agent.js)) reads new messages sent to it every minute, answers with Velum AI and sends the reply back encrypted (3 replies per wallet per day). Reads go through the Montra RPC; if the official RPC refuses the Worker's send, the signed reply is served at `GET /api/agent` and the open Veilnet page broadcasts it.
+
 Contract: [`contracts/src/Murmur.sol`](contracts/src/Murmur.sol) (Veilnet's original codename).
 
 ### Sealed Jobs

@@ -37,7 +37,7 @@ const FALLBACK_RPCS = ["https://rpc.elysp.com", "https://rpc-live.boxa.club"];
 const transient = (e) => /rate limit|too many|limit exceeded|upstream|unavailable|timeout|gateway/i.test(String(e?.message || "")) || e?.code === -32017 || e?.code === -32005;
 
 // Elysium RPCs rate-limit Cloudflare egress IPs hard, so retry across endpoints with backoff.
-async function rpc(url, method, params, rounds = 8) {
+export async function rpc(url, method, params, rounds = 8) {
   let last = { error: { message: "All RPCs failed" } };
   const urls = [url, ...FALLBACK_RPCS.filter((x) => x !== url)];
   for (let round = 0; round < rounds; round++) {

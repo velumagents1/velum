@@ -58,3 +58,7 @@
 .mm-notice .dot{flex:none}
 .nav-cta[disabled]{opacity:.6;cursor:default}
 .mm-bar[hidden]{display:none}
+.mm-agent{display:flex;flex-direction:column;gap:3px;width:100%;margin-top:10px;text-align:left;background:#111;border:1px solid var(--line2);border-radius:12px;color:#fff;padding:11px 12px;cursor:pointer;font:inherit}
+.mm-agent b{font-size:12px;letter-spacing:.04em}
+.mm-agent small{font-size:11px;color:#8a8a8a;line-height:1.4}
+.mm-agent:hover{border-color:#555}

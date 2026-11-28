@@ -1,1 +1,1 @@
-{"name":"velum","private":true,"type":"module","dependencies":{"ethers":"^6.13.4"}}
+{"name":"velum","private":true,"type":"module","dependencies":{"ethers":"^6.13.4","tweetnacl":"^1.0.3"}}

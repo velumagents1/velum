@@ -18,6 +18,7 @@ const ABI = [
 const KEY_MSG = "Velum Veilnet encryption key v1\n\nSigning derives your private messaging key. It costs no gas and never leaves this browser.";
 const nacl = window.nacl;
 const $ = (id) => document.getElementById(id);
+const AGENT = "0xF96E0897D5bE61edD8e1A7855ACc7faBC95bCA1d";
 const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
 
 const rpcs = [CFG.rpc, "https://rpc.elysp.com", "https://rpc-live.elysp.com"].filter((u, i, a) => a.indexOf(u) === i);
@@ -118,8 +119,19 @@ function decrypt(ct, theirKey) {
   return out ? new TextDecoder().decode(out) : null;
 }
 
+// The agent's replies are signed by the Worker; your browser helps broadcast them, as v402 does.
+async function nudgeAgent() {
+  if (S.nudging || !(S.peer === AGENT || (S.agentUntil || 0) > Date.now())) return;
+  S.nudging = true;
+  try {
+    const r = await fetch("/api/agent", { cache: "no-store" }).then((x) => x.json());
+    if (r.pending) await fetch(CFG.rpc, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_sendRawTransaction", params: [r.pending] }) }).catch(() => {});
+  } catch {} finally { S.nudging = false; }
+}
+
 async function refresh() {
   if (!S.kp) return;
+  nudgeAgent();
   try {
     const n = Number(await ro.threadCount(S.me));
     if (n === S.msgs.length) return;
@@ -145,7 +157,7 @@ function renderConvos() {
   [...by.entries()].sort((a, b) => (b[1]?.id ?? 1e12) - (a[1]?.id ?? 1e12)).forEach(([p, last]) => {
     const b = document.createElement("button");
     b.className = "cv" + (p === S.peer ? " on" : "");
-    b.innerHTML = `<b>${p === S.me ? "Notes to self" : short(p)}</b><small></small>`;
+    b.innerHTML = `<b>${p === S.me ? "Notes to self" : p === AGENT ? "Velum agent" : short(p)}</b><small></small>`;
     b.querySelector("small").textContent = last ? (last.text ?? "[cannot decrypt]") : "New conversation";
     b.onclick = () => openPeer(p);
     el.appendChild(b);
@@ -171,7 +183,7 @@ function renderMsgs() {
 
 async function openPeer(p) {
   S.peer = p;
-  $("peer-label").textContent = p === S.me ? "Notes to self" : p;
+  $("peer-label").textContent = p === S.me ? "Notes to self" : p === AGENT ? "Velum agent · " + short(p) : p;
   renderConvos(); renderMsgs(); setComposer();
   if (!(await keyOf(p))) toast("This address has not published a Veilnet key yet");
 }
@@ -199,7 +211,8 @@ async function send(e) {
     toast("Sending…");
     await tx.wait();
     await refresh();
-    toast("Sent");
+    if (S.peer === AGENT) { S.agentUntil = Date.now() + 240000; nudgeAgent(); toast("Sent. Velum agent replies in about a minute"); }
+    else toast("Sent");
   } catch (e) { err(e); } finally { setComposer(); }
 }
 
@@ -209,6 +222,7 @@ $("register").onclick = register;
 $("composer").onsubmit = send;
 $("raw").onchange = renderMsgs;
 $("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); } });
+$("agent").onclick = () => { if (!S.kp) return toast("Connect and unlock your key first"); openPeer(AGENT); if (!S.msgs.some((m) => m.peer === AGENT)) $("text").value = "gm, what is Velum?"; };
 $("newchat").onsubmit = (e) => {
   e.preventDefault();
   const v = $("peer").value.trim();

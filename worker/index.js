@@ -1,8 +1,12 @@
 import { onRequestGet, onRequestPost } from "../functions/api/chat.js";
 import { handleV402 } from "./v402.js";
+import { runAgent, agentPending } from "./agent.js";
 
 export default {
-  async fetch(request, env) {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runAgent(env).then((r) => console.log(JSON.stringify(r))).catch((e) => console.error("agent", e.message)));
+  },
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname.startsWith("www.")) {
       url.hostname = url.hostname.slice(4);
@@ -13,6 +17,11 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     if (url.pathname === "/api/v402" || url.pathname.startsWith("/api/v402/")) return handleV402(request, env, url.pathname);
+    if (url.pathname === "/api/agent") {
+      ctx.waitUntil(runAgent(env).catch((e) => console.error("agent", e.message)));
+      const p = await agentPending(env).catch(() => null);
+      return new Response(JSON.stringify({ pending: p ? p.raw : null }), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    }
     if (url.pathname === "/api/chat") {
       if (request.method === "GET") return onRequestGet({ request, env });
       if (request.method === "POST") return onRequestPost({ request, env });
