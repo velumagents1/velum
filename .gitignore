@@ -1,0 +1,13 @@
+node_modules/
+.wrangler/
+.dev.vars
+*.env
+.env*
+contracts/out/
+contracts/cache/
+contracts/lib/
+zk/pot15.ptau
+zk/build/withdraw_js/
+zk/build/*.r1cs
+zk/build/*.sym
+serve.py

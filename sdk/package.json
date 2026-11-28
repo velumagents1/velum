@@ -1,0 +1,19 @@
+{
+  "name": "@velumagents/sdk",
+  "version": "0.1.1",
+  "description": "Velum SDK: private x402 payments (v402), anonymous Velum AI and Veilnet encrypted messaging on Elysium.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "files": ["src", "README.md"],
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "homepage": "https://velumagents.com/docs",
+  "keywords": ["x402", "privacy", "ai-agents", "zk", "elysium", "velum"],
+  "dependencies": {
+    "ethers": "^6.13.4",
+    "poseidon-lite": "^0.3.0",
+    "snarkjs": "^0.7.5",
+    "tweetnacl": "^1.0.3"
+  }
+}

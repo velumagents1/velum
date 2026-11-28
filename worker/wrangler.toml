@@ -1,0 +1,21 @@
+name = "velum-site"
+main = "index.js"
+compatibility_date = "2024-09-23"
+workers_dev = true
+
+[assets]
+directory = "../site"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+run_worker_first = true
+
+[[kv_namespaces]]
+binding = "RL"
+id = "08f0dca938614d518c2149c7679e4678"
+
+[vars]
+VELUM_CREDITS = "0x2012f966F0eEa886DC21bfa2F7A5d8A3Ca9f1839"
+V402_POOL = "0x1f5a8637e8DF8Fd28B4C77377a09d381B03D26a6"
+V402_RELAYER = "0xdbBC6C10DaAA8A591289A8A49994BF2b9aB6AFc8"
+V402_PAYTO = "0xF9A4a41EaA7370DeA249E4D141d3F9C15470036E"

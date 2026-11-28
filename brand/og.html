@@ -1,0 +1,17 @@
+<!doctype html><html><head><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000;font-family:Geist}#w{position:relative;width:1200px;height:630px;overflow:hidden;background:#000}
+canvas{position:absolute;inset:0}
+.band{position:absolute;left:0;right:0;top:238px;height:24px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07) 30%,rgba(255,255,255,.07) 70%,transparent);border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.06)}
+.t{position:absolute;left:0;right:0;top:160px;text-align:center;color:#fff}
+.mono{font-family:"Geist Mono";letter-spacing:.2em;font-size:15px;color:#a3a3a3}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:7px 16px;border:1px solid #333;border-radius:999px;background:#000;color:#d4d4d4}
+.pill i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
+h1{margin:26px 0 0;font-size:90px;font-weight:800;letter-spacing:-.045em;line-height:1}
+h1 span{color:#6b6b6b}
+.p{margin-top:30px;background:#000;display:inline-block;padding:4px 12px}
+</style></head><body>
+<div id="w"><canvas id="c" width="1200" height="630"></canvas>
+<div class="t"><div class="mono pill"><i></i>BUILT ON ELYSIUM</div>
+<h1>The privacy veil<br><span>for AI agents.</span></h1>
+<div class="mono p">v402 &nbsp;·&nbsp; VELUM AI &nbsp;·&nbsp; VEILNET &nbsp;·&nbsp; SEALED JOBS</div></div></div>
+<script src="common.js"></script><script>document.fonts.load('500 14px "Geist Mono"').then(()=>document.fonts.ready).then(()=>{field(document.getElementById("c"),1200,630,(i,y)=>{const dx=Math.abs(i-600)/600;return dx<0.62?0:Math.min(1,(dx-0.62)*2.6)*0.5});document.title='ready'})</script></body></html>

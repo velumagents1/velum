@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Velum AI — Private inference</title>
+<meta name="description" content="Velum AI: chat with Claude, GPT, DeepSeek, Llama and Qwen with no account, no email and no logs.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Velum">
+<meta property="og:url" content="https://velumagents.com/ai">
+<meta property="og:title" content="Velum AI — Private inference">
+<meta property="og:description" content="Ask anything, leave no trail. Anonymous LLM chat: no account, no email, prompts not stored.">
+<meta property="og:image" content="https://velumagents.com/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@velumagent">
+<meta name="twitter:title" content="Velum AI — Private inference">
+<meta name="twitter:description" content="Ask anything, leave no trail. Anonymous LLM chat: no account, no email, prompts not stored.">
+<meta name="twitter:image" content="https://velumagents.com/assets/og.jpg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.v2.css">
+<link rel="stylesheet" href="/ai.v1.css">
+</head>
+<body class="ai-body">
+<header class="nav scrolled">
+  <a class="brand" href="/"><img class="brand-logo" src="/favicon.svg" alt="" width="34" height="34"><span class="brand-mark">VELUM</span><span class="brand-sub">Velum AI · private inference</span></a>
+  <nav class="links" id="links">
+    <a href="/#products">Products</a>
+    <a href="/veilnet">Veilnet</a>
+    <a href="/docs#velum-ai">Docs</a>
+    <a class="nav-x" href="https://x.com/velumagent" target="_blank" rel="noopener" aria-label="Velum on X"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span class="nav-x-t">@velumagent</span></a>
+  </nav>
+  <div class="ai-acts"><button class="btn btn-dark nav-cta cr-btn" id="crbtn" hidden>Credits</button><button class="btn btn-dark nav-cta" id="newchat">New chat</button></div>
+  <button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button>
+</header>
+<div class="cr" id="cr" hidden>
+  <div class="cr-card" role="dialog" aria-label="Velum credits">
+    <div class="cr-h"><b>Velum credits</b><button class="cr-x" id="cr-close" aria-label="Close">×</button></div>
+    <p class="cr-bal"><span id="cr-bal">0</span> <small>HYPE</small></p>
+    <p class="cr-s">Free messages come first. After that, each message is paid from these credits.</p>
+    <div class="cr-prices mono" id="cr-prices"></div>
+    <label class="cr-l mono">TOP UP</label>
+    <div class="cr-row"><input id="cr-amt" inputmode="decimal" value="0.01" aria-label="Amount in HYPE"><span class="mono">HYPE</span><button class="btn btn-light" id="cr-top">Top up</button></div>
+    <label class="cr-l mono">ACCESS KEY</label>
+    <div class="cr-row"><code id="cr-key"></code><button class="btn btn-dark" id="cr-copy">Copy</button><button class="btn btn-dark" id="cr-imp">Import</button></div>
+    <p class="cr-n mono">The key lives only in this browser and is your account, so back it up. The deposit transaction shows which wallet funded a key hash; your prompts are never linked to it.</p>
+  </div>
+</div>
+<main class="ai">
+  <div class="ai-scroll" id="scroll">
+    <section class="ai-hero" id="hero">
+      <p class="eyebrow mono"><span class="dim">VELUM AI</span><span class="chain-pill"><i class="dot"></i>FREE PREVIEW</span></p>
+      <h1 class="ai-title">Ask anything.<br>Leave no trail.</h1>
+      <p class="ai-sub">No account, no email, no logs. Your chat lives in this tab only and is gone when you close it.</p>
+      <div class="ai-sugg" id="sugg">
+        <button>Explain zero-knowledge proofs like I'm five</button>
+        <button>Write a Solidity function that splits a payment 70/30</button>
+        <button>What can an observer learn from my wallet history?</button>
+        <button>Draft a tweet announcing a privacy launch</button>
+      </div>
+    </section>
+    <div class="ai-thread" id="thread"></div>
+  </div>
+  <form class="ai-input" id="form">
+    <div class="ai-models mono" id="models"></div>
+    <div class="ai-box">
+      <textarea id="prompt" rows="1" placeholder="Message Velum AI…" autocomplete="off"></textarea>
+      <button class="ai-send" id="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+    <p class="ai-note mono"><span id="remaining">…</span> · prompts are not stored · providers that train on data are excluded</p>
+  </form>
+</main>
+<script src="/ai.v1.js"></script>
+</body>
+</html>

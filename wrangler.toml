@@ -1,0 +1,10 @@
+name = "velum-agents"
+pages_build_output_dir = "site"
+compatibility_date = "2024-09-23"
+
+[[kv_namespaces]]
+binding = "RL"
+id = "08f0dca938614d518c2149c7679e4678"
+
+[vars]
+VELUM_CREDITS = "0x2012f966F0eEa886DC21bfa2F7A5d8A3Ca9f1839"

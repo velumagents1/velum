@@ -1,0 +1,6 @@
+<!doctype html><html><head><link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}#w{position:relative;width:400px;height:400px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#141414,#000 70%)}
+canvas{position:absolute;inset:0}svg{position:absolute;left:90px;top:90px;width:220px;height:220px}</style></head><body>
+<div id="w"><canvas id="c" width="400" height="400"></canvas>
+<svg viewBox="0 0 64 64"><path d="M14 16h8l10 26 10-26h8L36 50h-8z" fill="#fff"/><rect x="8" y="30.5" width="48" height="3" fill="#000"/><rect x="8" y="30.5" width="48" height="1" fill="#fff" opacity=".35"/></svg></div>
+<script src="common.js"></script><script>document.fonts.load('500 14px "Geist Mono"').then(()=>document.fonts.ready).then(()=>{field(document.getElementById('c'),400,400,(i,y)=>{const d=Math.hypot(i-200,y-200)/200;return d<0.62?0:Math.min(1,(d-0.62)*1.4)*0.55});document.title='ready'})</script></body></html>
