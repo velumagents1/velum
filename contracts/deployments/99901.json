@@ -23,5 +23,8 @@
  "VelumStakingTx": "0xa54251ff58cb1e54295d7406734e91221bbc46035143c5cdfabf266cd8678611",
  "VelumTasks": "0x48Fe7d9d5B6bdE64cE0517AEA440322cCDA5Cc6C",
  "VelumTasksTx": "0xb2c0e1fa8da75ba6e57e578b950c49866b59f30694ac5f44ae617b4485ffc48e",
- "VelumTasksBlock": 12690024
+ "VelumTasksBlock": 12690024,
+ "VelumPay": "0xEF87454af5e92370d9B0aa7a36b520e092E71B49",
+ "VelumPayTx": "0xabd1ed6f8107ca7a72103febd11382d1aa8fffe061b80245b69b6836123866ff",
+ "VelumPayBlock": 12699246
 }

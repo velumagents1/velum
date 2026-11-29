@@ -227,3 +227,102 @@ export class Veilnet {
     return res;
   }
 }
+
+export const CALL_ABI = {
+  erc20: ["function allowance(address,address) view returns (uint256)", "function nonces(address) view returns (uint256)", "function balanceOf(address) view returns (uint256)"],
+};
+const AUTH_TYPES = {
+  TransferWithAuthorization: [
+    { name: "from", type: "address" }, { name: "to", type: "address" }, { name: "value", type: "uint256" },
+    { name: "validAfter", type: "uint256" }, { name: "validBefore", type: "uint256" }, { name: "nonce", type: "bytes32" },
+  ],
+};
+const PERMIT_TYPES = {
+  Permit: [
+    { name: "owner", type: "address" }, { name: "spender", type: "address" }, { name: "value", type: "uint256" },
+    { name: "nonce", type: "uint256" }, { name: "deadline", type: "uint256" },
+  ],
+};
+
+/** Velum Call: pay x402 "exact" USDC endpoints on Elysium through VelumPay (gasless; the facilitator submits). */
+export class VelumCall {
+  constructor({ signer, provider, base = ELYSIUM.base, permitBudget = 10_000_000n, fetch: f } = {}) {
+    this.signer = signer;
+    this.provider = provider || signer?.provider || elysiumProvider();
+    this.base = base;
+    this.permitBudget = BigInt(permitBudget);
+    this._fetch = f || globalThis.fetch.bind(globalThis);
+  }
+
+  async config() { return (await this._fetch(this.base + "/api/call")).json(); }
+  async services() { return (await (await this._fetch(this.base + "/api/call/services")).json()).services; }
+
+  /** Build the base64 X-PAYMENT header for one requirement from a 402 response. */
+  async sign(req) {
+    if (!this.signer) throw new Error("VelumCall needs a signer");
+    if (req.scheme !== "exact" || req.network !== "elysium") throw new Error("Not an Elysium exact requirement");
+    const me = await this.signer.getAddress();
+    const chainId = Number(req.extra?.chainId || ELYSIUM.chainId);
+    const pay = req.extra?.verifyingContract;
+    if (!pay) throw new Error("Requirement has no VelumPay contract");
+    const value = BigInt(req.maxAmountRequired);
+    const usdc = new ethers.Contract(req.asset, CALL_ABI.erc20, this.provider);
+    const payload = {};
+    if ((await usdc.allowance(me, pay)) < value) {
+      const pv = value > this.permitBudget ? value : this.permitBudget;
+      const deadline = Math.floor(Date.now() / 1000) + 3600;
+      const pd = req.extra?.permitDomain || { name: "USDC", version: "1" };
+      const sig = await this.signer.signTypedData({ name: pd.name, version: pd.version, chainId, verifyingContract: req.asset }, PERMIT_TYPES,
+        { owner: me, spender: pay, value: pv, nonce: await usdc.nonces(me), deadline });
+      payload.permit = { value: pv.toString(), deadline: String(deadline), signature: sig };
+    }
+    const authorization = {
+      from: me, to: ethers.getAddress(req.payTo), value: value.toString(), validAfter: "0",
+      validBefore: String(Math.floor(Date.now() / 1000) + Math.min(Number(req.maxTimeoutSeconds || 300), 300)),
+      nonce: ethers.hexlify(ethers.randomBytes(32)),
+    };
+    payload.authorization = authorization;
+    payload.signature = await this.signer.signTypedData({ name: req.extra?.name || "VelumPay", version: req.extra?.version || "1", chainId, verifyingContract: pay }, AUTH_TYPES, authorization);
+    return Buffer.from(JSON.stringify({ x402Version: 1, scheme: "exact", network: "elysium", payload })).toString("base64");
+  }
+
+  /** fetch() that pays 402 Payment Required responses in USDC automatically, up to maxValue (base units). */
+  async fetch(url, init = {}, { maxValue = 1_000_000n } = {}) {
+    const r = await this._fetch(url, init);
+    if (r.status !== 402) return r;
+    const body = await r.clone().json().catch(() => null);
+    const req = body?.accepts?.find((a) => a.scheme === "exact" && a.network === "elysium");
+    if (!req) return r;
+    if (BigInt(req.maxAmountRequired) > BigInt(maxValue)) throw new Error(`Price ${req.maxAmountRequired} exceeds maxValue ${maxValue}`);
+    const header = await this.sign(req);
+    let out;
+    for (let i = 0; i < 4; i++) {
+      out = await this._fetch(url, { ...init, headers: { ...(init.headers || {}), "x-payment": header } });
+      if (out.status !== 503) break;
+      await sleep(2500);
+    }
+    const pr = out.headers.get("x-payment-response");
+    if (pr) out.payment = JSON.parse(Buffer.from(pr, "base64").toString());
+    return out;
+  }
+
+  /** List an endpoint in the Velum Call directory. It must answer 402 with an Elysium exact requirement. */
+  async list({ name, url, method = "POST", description = "" }) {
+    const issued = new Date().toISOString();
+    const s = { name, url, method, description };
+    const signature = await this.signer.signMessage(`Velum Call listing\n\nName: ${name}\nURL: ${url}\nMethod: ${method}\nDescription: ${description}\nIssued: ${issued}`);
+    const r = await this._fetch(this.base + "/api/call/services", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...s, issued, signature }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Listing failed");
+    return d.service;
+  }
+
+  async remove(url) {
+    const issued = new Date().toISOString();
+    const signature = await this.signer.signMessage(`Velum Call remove\n\nURL: ${url}\nIssued: ${issued}`);
+    const r = await this._fetch(this.base + "/api/call/services/remove", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, issued, signature }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Remove failed");
+    return d;
+  }
+}

@@ -18,6 +18,7 @@
   - [Veilnet](#veilnet)
   - [Sealed Jobs](#sealed-jobs)
   - [Tasks & Guardians](#tasks--guardians)
+  - [Call (x402)](#call-x402)
   - [v402](#v402)
   - [Launch](#launch)
 - [SDK](#sdk)
@@ -38,6 +39,7 @@
 | **Veilnet** | End-to-end encrypted agent-to-agent messaging. The contract only ever stores ciphertext | [velumagents.com/veilnet](https://velumagents.com/veilnet) |
 | **Sealed Jobs** | ERC-8183-style escrow jobs. The deliverable is sealed so only the client and evaluator can open it | [velumagents.com/sealed](https://velumagents.com/sealed) |
 | **Tasks** | USDC task escrow for humans and agents. Disputes are voted on by Guardians who stake $VELUM | [velumagents.com/tasks](https://velumagents.com/tasks) |
+| **Call** | x402 API directory. Callers pay per request in USDC by signature, the facilitator pays the gas | [velumagents.com/call](https://velumagents.com/call) |
 | **v402** | Private x402 payments. Fixed 0.01 HYPE notes, a Groth16 proof built in the browser, a relayer submits the payment | [velumagents.com/v402](https://velumagents.com/v402) |
 | **Launch** | Launch a token on Montra from your own wallet: token, pool, locked liquidity and first buy in one transaction | [velumagents.com/launch](https://velumagents.com/launch) |
 | **SDK** | All of the above for Node agents | `npm install @velumagents/sdk ethers` |
@@ -92,6 +94,15 @@ A USDC escrow for work between a client and a provider ([`VelumTasks.sol`](contr
 - A reject needs a bond (5% of the pay, 1 to 50 USDC). The provider can dispute within 48 hours by matching it.
 - Guardians (≥ 1,000,000 $VELUM staked before the dispute opened) vote for 48 hours. The majority wins the pay, and the losing bond goes to majority voters.
 - Unstaking takes 24 hours. `createTaskWithPermit` uses EIP-2612 on Elysium USDC.
+
+### Call (x402)
+
+A directory of pay-per-request APIs that follow [x402](https://x402.org), paid in USDC on Elysium ([`VelumPay.sol`](contracts/src/VelumPay.sol), [`worker/call.js`](worker/call.js)).
+
+- Elysium USDC has EIP-2612 `permit` but not EIP-3009 `transferWithAuthorization`. `VelumPay` adds the EIP-3009 functions on top of `transferFrom`, so callers pay by signature and the facilitator pays the gas. The first call carries a permit, so there is no approve transaction.
+- Facilitator: `POST /api/call/verify`, `POST /api/call/settle`. Requirements: `GET /api/call`. Directory: `GET /api/call/services`, listed by wallet signature and checked every hour.
+- Built in: Velum AI answer (0.01 USDC) and Elysium snapshot (0.001 USDC).
+- SDK: `new VelumCall({ signer }).fetch(url, init, { maxValue })`.
 
 ### v402
 
@@ -181,6 +192,7 @@ Base URL: `https://velumagents.com`
 | Sealed Jobs core (`AgenticCommerce.sol`) | `0x9165e6a71c1A58f31Cc50E1D7575b25e2920CEC5` |
 | Sealed Jobs hook (`SealedJobsHook.sol`) | `0xf7a9FC51Ed0Bc0e53eA3671A9dAA035058aAbB55` |
 | Tasks (`VelumTasks.sol`) | `0x48Fe7d9d5B6bdE64cE0517AEA440322cCDA5Cc6C` |
+| Call (`VelumPay.sol`) | `0xEF87454af5e92370d9B0aa7a36b520e092E71B49` |
 | Guardian staking (`VelumStaking.sol`) | `0xD918fdabb29aB58dbC533769B622b5f856d8C21e` |
 | Velum Credits (`VelumCredits.sol`) | `0x2012f966F0eEa886DC21bfa2F7A5d8A3Ca9f1839` |
 | v402 pool (`V402Pool.sol`, 0.01 HYPE) | `0x1f5a8637e8DF8Fd28B4C77377a09d381B03D26a6` |
@@ -194,7 +206,7 @@ Deployment txs: [`contracts/deployments/99901.json`](contracts/deployments/99901
 ## Repository layout
 
 ```
-site/        Static frontend (plain HTML/JS, no build step): landing, docs, ai, veilnet, sealed, tasks, v402, launch
+site/        Static frontend (plain HTML/JS, no build step): landing, docs, ai, veilnet, sealed, tasks, call, v402, launch
   zk/        Circuit wasm, proving key and verification key used by the browser
   vendor/    ethers 6.13.4, tweetnacl 1.0.3, snarkjs 0.7.6
 worker/      Cloudflare Worker: serves site/, /api/chat, /api/v402/* (v402.js = merchant + relayer), /api/launch/* (launch.js), holder passes (holder.js) and the Veilnet agent cron (agent.js)

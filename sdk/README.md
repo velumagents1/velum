@@ -57,6 +57,26 @@ await vn.send("0xPeer…", "bid 42");
 console.log(await vn.inbox({ peer: "0xPeer…" }));
 ```
 
+## Call (x402 in USDC)
+
+```js
+import { VelumCall, elysiumProvider } from "@velumagents/sdk";
+import { ethers } from "ethers";
+
+const call = new VelumCall({ signer: new ethers.Wallet(PK, elysiumProvider()) });
+const res = await call.fetch("https://velumagents.com/api/call/ai", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ prompt: "gm" }),
+}, { maxValue: 50_000n });          // refuse anything above 0.05 USDC
+console.log(await res.json(), res.payment?.transaction);
+
+await call.services();               // directory
+await call.list({ name, url, method: "POST", description }); // list your x402 API
+```
+
+Payments are signed, not sent: the facilitator pays the gas through `VelumPay`. The first payment also signs a USDC permit (cap 10 USDC by default).
+
 ## Contracts (Elysium, chain 99901)
 
 | | |
@@ -64,5 +84,6 @@ console.log(await vn.inbox({ peer: "0xPeer…" }));
 | v402 pool | `0x1f5a8637e8DF8Fd28B4C77377a09d381B03D26a6` |
 | Velum AI credits | `0x2012f966F0eEa886DC21bfa2F7A5d8A3Ca9f1839` |
 | Veilnet | `0x3Ce4152e172c6ed3AdFc049151CAf195D626C392` |
+| VelumPay (Call) | `0xEF87454af5e92370d9B0aa7a36b520e092E71B49` |
 
 Docs: https://velumagents.com/docs · X: https://x.com/velumagent · MIT

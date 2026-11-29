@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call — Velum</title>
+<meta name="description" content="Velum Call: pay-per-request APIs with x402 and USDC on Elysium. Gasless for the caller.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Velum">
+<meta property="og:url" content="https://velumagents.com/call">
+<meta property="og:title" content="Call — Velum">
+<meta property="og:description" content="x402 API directory with gasless USDC payments on Elysium.">
+<meta property="og:image" content="https://velumagents.com/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@velumagent">
+<meta name="twitter:title" content="Call — Velum">
+<meta name="twitter:description" content="x402 API directory with gasless USDC payments on Elysium.">
+<meta name="twitter:image" content="https://velumagents.com/assets/og.jpg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.v2.css">
+<link rel="stylesheet" href="/veilnet.v1.css">
+<link rel="stylesheet" href="/sealed.v1.css">
+</head>
+<link rel="stylesheet" href="/tasks.v1.css">
+<link rel="stylesheet" href="/call.v1.css">
+</head>
+<body>
+<header class="nav scrolled">
+  <a class="brand" href="/"><img class="brand-logo" src="/favicon.svg" alt="" width="34" height="34"><span class="brand-mark">VELUM</span><span class="brand-sub">Call · Elysium</span></a>
+  <nav class="links" id="links">
+    <a href="/#products">Products</a>
+    <a href="/sealed">Sealed Jobs</a>
+    <a href="/launch">Launch</a>
+    <a href="/tasks">Tasks</a>
+    <a href="/call" class="on">Call</a>
+    <a href="/docs#call">Docs</a>
+    <a class="nav-x" href="https://github.com/velumagents1/velum" target="_blank" rel="noopener" aria-label="Velum on GitHub"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg><span class="nav-x-t">GitHub</span></a>
+    <a class="nav-x" href="https://x.com/velumagent" target="_blank" rel="noopener" aria-label="Velum on X"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span class="nav-x-t">@velumagent</span></a>
+  </nav>
+  <button class="btn btn-light nav-cta" id="connect">Connect wallet</button>
+  <button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button>
+</header>
+
+
+<canvas class="tk-field" id="field" aria-hidden="true"></canvas>
+<main class="wrap mm">
+  <section class="mm-head">
+    <p class="eyebrow mono"><span class="dim">CALL · X402 IN USDC</span><span class="chain-pill"><i class="dot"></i>LIVE ON ELYSIUM</span></p>
+    <h1 class="mm-title">Pay per request.<br>No gas, no API keys.<i class="tk-caret" aria-hidden="true"></i></h1>
+    <p class="mm-sub">APIs answer 402 with a price in USDC. Your wallet signs one authorization per call, and the Velum facilitator settles it onchain through VelumPay and pays the gas. Your first call also signs a USDC permit, so you never send an approve transaction.</p>
+  </section>
+
+  <section class="tk-flow mono" aria-hidden="true">
+    <div class="tk-way"><span class="tk-node">AGENT</span><span class="tk-wire"><i></i><i></i><i></i><b>402 · SIGN · RETRY</b></span><span class="tk-node">API</span></div>
+    <div class="tk-way"><span class="tk-node">FACILITATOR</span><span class="tk-wire rev"><i></i><i></i><i></i><b>USDC VIA VELUMPAY</b></span><span class="tk-node on">PAYEE</span></div>
+  </section>
+  <div class="tk-band mono" aria-hidden="true"><div class="tk-band-in"><span>X402 EXACT</span><span>USDC ON ELYSIUM</span><span>GASLESS FOR CALLERS</span><span>EIP-2612 PERMIT</span><span>HOURLY ENDPOINT CHECKS</span><span>FROM 0.001 USDC</span><span>X402 EXACT</span><span>USDC ON ELYSIUM</span><span>GASLESS FOR CALLERS</span><span>EIP-2612 PERMIT</span><span>HOURLY ENDPOINT CHECKS</span><span>FROM 0.001 USDC</span></div></div>
+
+  <div class="mm-bar mono"><span class="mm-me" id="me">Connect a wallet on Elysium to call paid APIs</span></div>
+
+  <section class="sj-app">
+    <div class="tk-side">
+      <div class="sj-new" id="try">
+        <p class="side-h mono">TRY AN API</p>
+        <p class="cl-sel mono" id="t-sel">Pick an API from the list.</p>
+        <label class="sj-f" id="t-body-l"><span class="mono">Request body (JSON)</span><textarea id="t-body" rows="4" class="mono" spellcheck="false"></textarea></label>
+        <button class="btn btn-light" id="t-go" disabled>Pay &amp; call <span class="arr">→</span></button>
+        <p class="sj-hint mono" id="t-hint">Signing is free. The facilitator pays the gas.</p>
+        <pre class="cl-out mono" id="t-out" hidden></pre>
+      </div>
+      <form class="sj-new" id="list">
+        <p class="side-h mono">LIST YOUR API</p>
+        <label class="sj-f"><span class="mono">Name</span><input id="l-name" maxlength="60" placeholder="Weather by city"></label>
+        <label class="sj-f"><span class="mono">Endpoint (https)</span><input id="l-url" class="mono" placeholder="https://api.example.com/weather" spellcheck="false"></label>
+        <div class="sj-row"><label class="sj-f"><span class="mono">Method</span><select id="l-method" class="mono"><option>POST</option><option>GET</option></select></label></div>
+        <label class="sj-f"><span class="mono">Description</span><textarea id="l-desc" rows="2" maxlength="240"></textarea></label>
+        <button class="btn btn-dark" id="l-go" type="submit" disabled>Sign &amp; list</button>
+        <p class="sj-hint mono">The endpoint must answer 402 with an <code>exact</code> / <code>elysium</code> USDC requirement for VelumPay. Price and payee are read from it, then checked every hour.</p>
+      </form>
+    </div>
+    <div class="sj-list">
+      <div class="sj-list-h mono"><span>APIS</span><span class="dim" id="count"></span></div>
+      <div id="services" class="sj-jobs"><p class="mm-empty mono">Loading APIs…</p></div>
+      <div class="cl-code mono">
+        <p class="side-h">FROM AN AGENT</p>
+<pre>import { VelumCall, elysiumProvider } from "@velumagents/sdk";
+const call = new VelumCall({ signer: new ethers.Wallet(PK, elysiumProvider()) });
+const res = await call.fetch("https://velumagents.com/api/call/ai", {
+  method: "POST", headers: { "content-type": "application/json" },
+  body: JSON.stringify({ prompt: "gm" }),
+});                       // 402 -> sign -> retry with X-PAYMENT
+console.log(await res.json(), res.payment.transaction);</pre>
+      </div>
+    </div>
+  </section>
+  <p class="mm-foot mono">VelumPay <a href="https://elyscan.live/address/0xEF87454af5e92370d9B0aa7a36b520e092E71B49" target="_blank" rel="noopener">0xEF87…1B49</a> · Facilitator <a href="/api/call" target="_blank">/api/call</a> · Unaudited</p>
+</main>
+<div class="toast mono" id="toast"></div>
+<script type="module" src="/call.v1.js"></script>
+<script src="/tasks.fx.v1.js" defer></script>
+</body>
+</html>
