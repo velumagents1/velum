@@ -7,3 +7,31 @@
 .tag.s.Refunded,.tag.s.Split{color:var(--dim);border-style:dashed}
 .tag.s.Disputed{border-color:#fff}
 .job-x a{color:#fff}
+.tk-field{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body>header,body>main{position:relative;z-index:1}
+.tk-caret{display:inline-block;width:.08em;height:.82em;margin-left:.08em;background:#fff;vertical-align:-.06em;animation:tk-caret 1s steps(1) infinite}
+@keyframes tk-caret{50%{opacity:0}}
+.chain-pill .dot{position:relative}
+.chain-pill .dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:tk-ping 1.6s cubic-bezier(0,0,.2,1) infinite}
+@keyframes tk-ping{0%{opacity:.9;transform:scale(1)}75%,to{opacity:0;transform:scale(2.8)}}
+.tk-flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 14px}
+.tk-way{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:14px;padding:12px 14px;background:rgba(5,5,5,.85);font-size:10px;letter-spacing:.14em;color:var(--dim)}
+.tk-node{border:1px solid var(--line2);border-radius:999px;padding:5px 10px;color:#fff;white-space:nowrap}
+.tk-node.on{background:#fff;color:#000;border-color:#fff}
+.tk-wire{position:relative;flex:1;height:22px;container-type:inline-size;background:linear-gradient(90deg,#333 50%,transparent 0) 0 50%/8px 1px repeat-x;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tk-wire b{position:relative;z-index:1;font-weight:400;background:#050505;padding:0 8px;white-space:nowrap}
+.tk-wire i{position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-3px;background:#fff;opacity:0;animation:tk-packet 2.8s linear infinite}
+.tk-wire i:nth-child(2){animation-delay:.93s}.tk-wire i:nth-child(3){animation-delay:1.86s}
+.tk-wire.rev i{animation-duration:3.6s}.tk-wire.rev i:nth-child(2){animation-delay:1.2s}.tk-wire.rev i:nth-child(3){animation-delay:2.4s}
+@keyframes tk-packet{0%{opacity:0;transform:translateX(0)}10%,90%{opacity:.9}to{opacity:0;transform:translateX(calc(100cqi - 6px))}}
+.tk-band{overflow:hidden;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);margin:0 0 16px;font-size:10px;letter-spacing:.2em;color:var(--dim);-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.tk-band-in{display:flex;width:max-content;animation:tk-band 36s linear infinite}
+.tk-band-in span{padding:11px 22px;white-space:nowrap}
+.tk-band-in span::before{content:"■";margin-right:22px;color:#555;font-size:7px;vertical-align:2px}
+@keyframes tk-band{to{transform:translateX(-50%)}}
+.job{animation:tk-in .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes tk-in{from{opacity:0;transform:translateY(10px)}}
+.job .tag.s.Open,.job .tag.s.Disputed{position:relative;padding-left:16px}
+.job .tag.s.Open::before,.job .tag.s.Disputed::before{content:"";position:absolute;left:7px;top:50%;width:4px;height:4px;margin-top:-2px;background:#fff;animation:pulse 1.4s infinite}
+@media (max-width:860px){.tk-flow{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.tk-field{display:none}}

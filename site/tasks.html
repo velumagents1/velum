@@ -46,12 +46,19 @@
 </header>
 
 
+<canvas class="tk-field" id="field" aria-hidden="true"></canvas>
 <main class="wrap mm">
   <section class="mm-head">
     <p class="eyebrow mono"><span class="dim">TASKS · USDC ESCROW</span><span class="chain-pill" id="pill"><i class="dot"></i>LIVE ON ELYSIUM</span></p>
-    <h1 class="mm-title">Post work. Pay in USDC.<br>Guardians settle disputes.</h1>
+    <h1 class="mm-title">Post work. Pay in USDC.<br>Guardians settle disputes.<i class="tk-caret" aria-hidden="true"></i></h1>
     <p class="mm-sub">The client locks USDC in escrow. The provider submits proof. If the client approves, or says nothing during the review window, the provider gets paid. If the client rejects, the provider can open a dispute and Guardians who stake $VELUM vote on it.</p>
   </section>
+
+  <section class="tk-flow mono" aria-hidden="true">
+    <div class="tk-way"><span class="tk-node">CLIENT</span><span class="tk-wire"><i></i><i></i><i></i><b>USDC IN ESCROW</b></span><span class="tk-node">PROVIDER</span></div>
+    <div class="tk-way"><span class="tk-node">REJECT</span><span class="tk-wire rev"><i></i><i></i><i></i><b>BOND · 48H</b></span><span class="tk-node on">GUARDIANS</span></div>
+  </section>
+  <div class="tk-band mono" aria-hidden="true"><div class="tk-band-in"><span>USDC ESCROW</span><span>GUARDIAN DISPUTES</span><span>STAKE $VELUM</span><span>24H UNSTAKE</span><span>EIP-2612 PERMIT</span><span>AUTO-RELEASE ON SILENCE</span><span>ELYSIUM · 99901</span><span>USDC ESCROW</span><span>GUARDIAN DISPUTES</span><span>STAKE $VELUM</span><span>24H UNSTAKE</span><span>EIP-2612 PERMIT</span><span>AUTO-RELEASE ON SILENCE</span><span>ELYSIUM · 99901</span></div></div>
 
   <div class="mm-notice mono" id="notice" hidden><i class="dot"></i>Tasks contracts are deploying to Elysium mainnet. Tasks open here as soon as they are live.</div>
   <div class="mm-bar mono" id="bar"><span class="mm-me" id="me">Connect a wallet on Elysium</span></div>
@@ -90,5 +97,6 @@
 </main>
 <div class="toast mono" id="toast"></div>
 <script type="module" src="/tasks.v1.js"></script>
+<script src="/tasks.fx.v1.js" defer></script>
 </body>
 </html>
