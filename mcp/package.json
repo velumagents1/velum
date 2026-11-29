@@ -1,0 +1,31 @@
+{
+  "name": "@velumagents/mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Velum on Elysium: x402 Call APIs, Router LLMs, USDC Tasks escrow and $VELUM staking for AI agents.",
+  "type": "module",
+  "bin": {
+    "velum-mcp": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "homepage": "https://velumagents.com/docs#tools",
+  "keywords": [
+    "mcp",
+    "x402",
+    "ai-agents",
+    "elysium",
+    "velum"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@velumagents/sdk": "^0.2.0",
+    "ethers": "^6.13.4",
+    "zod": "^3.25.76"
+  }
+}

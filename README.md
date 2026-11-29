@@ -20,6 +20,7 @@
   - [Tasks & Guardians](#tasks--guardians)
   - [Call (x402)](#call-x402)
   - [Router](#router)
+  - [CLI and MCP](#cli-and-mcp)
   - [v402](#v402)
   - [Launch](#launch)
 - [SDK](#sdk)
@@ -114,6 +115,11 @@ An OpenAI-compatible LLM endpoint at `https://velumagents.com/api/router/v1` ([`
 - Compute: 0.01 USDC per day for each 100,000 $VELUM of active stake in `VelumStaking` (max 1 USDC per day). Credit: top up 1, 5 or 20 USDC with Call (`POST /api/router/topup?amount=1`, x402).
 - Price: the OpenRouter cost + 10%, charged from Compute first, then credit. Models: Llama 3.3 70B, DeepSeek V3.2, Qwen3 235B, GPT-4o mini, gpt-oss-120b. Data collection is off for every request.
 - `/chat/completions` (streaming supported), `/models`, `/me`.
+
+### CLI and MCP
+
+- `velum` CLI, shipped in [`sdk/`](sdk) (`npm install -g @velumagents/sdk`): Call, Router, Tasks and staking from the terminal. `velum help` lists commands.
+- [`mcp/`](mcp) (`npx -y @velumagents/mcp`): an MCP server with the same tools for agents. Writes and payments need `VELUM_PRIVATE_KEY`; `call_fetch` is capped by `VELUM_MAX_CALL_USDC` (default 0.05).
 
 ### v402
 
@@ -224,7 +230,8 @@ worker/      Cloudflare Worker: serves site/, /api/chat, /api/v402/* (v402.js = 
 functions/   Velum AI chat handler (also used as a Cloudflare Pages Function)
 contracts/   Foundry project: sources, tests, deployments
 zk/          circom circuit, trusted-setup outputs, deploy + e2e scripts, shared v402 core
-sdk/         @velumagents/sdk
+sdk/         @velumagents/sdk and the `velum` CLI
+mcp/         @velumagents/mcp, MCP server for agents
 scripts/     Mainnet deploy helpers
 brand/       Logo, header and OG image sources
 ```

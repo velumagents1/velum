@@ -364,3 +364,112 @@ export class VelumRouter {
     return d;
   }
 }
+
+export const TASKS_ADDRESS = "0x48Fe7d9d5B6bdE64cE0517AEA440322cCDA5Cc6C";
+export const STAKING_ADDRESS = "0xD918fdabb29aB58dbC533769B622b5f856d8C21e";
+export const USDC_ADDRESS = "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65";
+export const VELUM_TOKEN = "0x342e41d710b7e03A18CBe0feADB356884a673A0F";
+export const TASK_STATUS = ["Open", "Assigned", "Submitted", "Rejected", "Disputed", "Released", "Refunded", "Split"];
+export const TASKS_ABI = [
+  "function createTask(address provider,uint256 amount,uint256 deadline,uint256 reviewPeriod,bytes32 termsHash,string uri) returns (uint256)",
+  "function createTaskWithPermit(address provider,uint256 amount,uint256 deadline,uint256 reviewPeriod,bytes32 termsHash,string uri,uint256 permitDeadline,uint8 v,bytes32 r,bytes32 s) returns (uint256)",
+  "function accept(uint256 id)", "function decline(uint256 id)", "function cancel(uint256 id)",
+  "function submit(uint256 id,bytes32 proofHash,string uri)", "function approve(uint256 id)", "function claim(uint256 id)",
+  "function reject(uint256 id,bytes32 reasonHash)", "function refundRejected(uint256 id)", "function dispute(uint256 id)",
+  "function vote(uint256 id,bool forProvider)", "function resolve(uint256 id)",
+  "function bondFor(uint256 amount) view returns (uint256)", "function taskCount() view returns (uint256)",
+  "function getTask(uint256 id) view returns (tuple(address client,uint64 deadline,uint32 reviewPeriod,uint8 status,address provider,uint64 stamp,uint16 feeBps,uint128 amount,uint128 bond,bytes32 termsHash,bytes32 proofHash,string uri))",
+  "function getDispute(uint256 id) view returns (uint256 openedAt,uint256 forProvider,uint256 forClient,address[] voters)",
+  "function tasksOf(address who) view returns (uint256[])",
+  "error Unauthorized()", "error BadParams()", "error BadStatus()", "error TooEarly()", "error TooLate()", "error NotEligible()", "error Paused()", "error TransferFailed()",
+  "event TaskCreated(uint256 indexed id,address indexed client,address indexed provider,uint256 amount,uint256 deadline,uint256 reviewPeriod,bytes32 termsHash,string uri)",
+];
+export const STAKING_ABI = [
+  "function stake(uint256 amount)", "function requestWithdraw(uint256 amount)", "function cancelWithdraw()", "function withdraw()",
+  "function activeStake(address who) view returns (uint256)", "function totalStaked() view returns (uint256)",
+];
+const ERC20_ABI = ["function approve(address,uint256) returns (bool)", "function allowance(address,address) view returns (uint256)", "function balanceOf(address) view returns (uint256)", "function nonces(address) view returns (uint256)"];
+const hash32 = (x) => (x == null || x === "" ? ethers.ZeroHash : /^0x[0-9a-fA-F]{64}$/.test(x) ? x : ethers.id(String(x)));
+
+// Velum Tasks: USDC escrow with Guardian disputes. Amounts are USDC base units (6 decimals) or strings like "1.5".
+export class VelumTasks {
+  constructor({ signer, provider, address = TASKS_ADDRESS } = {}) {
+    this.signer = signer;
+    this.provider = provider || signer?.provider || elysiumProvider();
+    this.address = address;
+    this.read = new ethers.Contract(address, TASKS_ABI, this.provider);
+    this.c = signer ? new ethers.Contract(address, TASKS_ABI, signer) : null;
+  }
+  static units(v) { return typeof v === "bigint" ? v : ethers.parseUnits(String(v), 6); }
+  _w() { if (!this.c) throw new Error("VelumTasks: signer required"); return this.c; }
+  async _tx(p) { const tx = await p; const rc = await tx.wait(); return { hash: tx.hash, receipt: rc }; }
+  async count() { return Number(await this.read.taskCount()); }
+  async get(id) {
+    const t = await this.read.getTask(id);
+    return { id: Number(id), client: t.client, provider: t.provider, status: TASK_STATUS[Number(t.status)], amount: t.amount.toString(), amountUsdc: ethers.formatUnits(t.amount, 6), deadline: Number(t.deadline), reviewPeriod: Number(t.reviewPeriod), stamp: Number(t.stamp), bond: t.bond.toString(), feeBps: Number(t.feeBps), termsHash: t.termsHash, proofHash: t.proofHash, uri: t.uri };
+  }
+  async list({ from = 0, limit = 20 } = {}) {
+    const n = await this.count(), out = [];
+    for (let i = Math.max(0, n - 1 - from); i >= 0 && out.length < limit; i--) out.push(await this.get(i));
+    return out;
+  }
+  async mine(who) { return (await this.read.tasksOf(who || (await this.signer.getAddress()))).map(Number); }
+  // Posts a task with a USDC permit (one transaction, no approve).
+  async create({ provider = ethers.ZeroAddress, amount, deadline, deadlineDays = 7, reviewDays = 3, terms = "", uri = "" }) {
+    const c = this._w(), owner = await this.signer.getAddress(), value = VelumTasks.units(amount);
+    const net = await this.provider.getNetwork();
+    const dl = deadline || Math.floor(Date.now() / 1000) + Math.round(deadlineDays * 86400);
+    const usdc = new ethers.Contract(USDC_ADDRESS, ERC20_ABI, this.signer);
+    let rc;
+    if ((await usdc.allowance(owner, this.address)) >= value) rc = await this._tx(c.createTask(provider, value, dl, Math.round(reviewDays * 86400), hash32(terms), uri));
+    else {
+      const pd = Math.floor(Date.now() / 1000) + 3600;
+      const sig = ethers.Signature.from(await this.signer.signTypedData({ name: "USDC", version: "1", chainId: net.chainId, verifyingContract: USDC_ADDRESS }, PERMIT_TYPES, { owner, spender: this.address, value, nonce: await usdc.nonces(owner), deadline: pd }));
+      rc = await this._tx(c.createTaskWithPermit(provider, value, dl, Math.round(reviewDays * 86400), hash32(terms), uri, pd, sig.v, sig.r, sig.s));
+    }
+    const log = rc.receipt.logs.map((l) => { try { return this.read.interface.parseLog(l); } catch { return null; } }).find((l) => l?.name === "TaskCreated");
+    return { id: log ? Number(log.args.id) : null, hash: rc.hash };
+  }
+  accept(id) { return this._tx(this._w().accept(id)); }
+  decline(id) { return this._tx(this._w().decline(id)); }
+  cancel(id) { return this._tx(this._w().cancel(id)); }
+  submit(id, { proof = "", uri = "" } = {}) { return this._tx(this._w().submit(id, hash32(proof || uri), uri)); }
+  approve(id) { return this._tx(this._w().approve(id)); }
+  claim(id) { return this._tx(this._w().claim(id)); }
+  async _bonded(id, fn) {
+    const t = await this.read.getTask(id), bond = await this.read.bondFor(t.amount);
+    const usdc = new ethers.Contract(USDC_ADDRESS, ERC20_ABI, this.signer), me = await this.signer.getAddress();
+    if ((await usdc.allowance(me, this.address)) < bond) await (await usdc.approve(this.address, bond)).wait();
+    return this._tx(fn());
+  }
+  reject(id, reason = "") { return this._bonded(id, () => this._w().reject(id, hash32(reason))); }
+  dispute(id) { return this._bonded(id, () => this._w().dispute(id)); }
+  refundRejected(id) { return this._tx(this._w().refundRejected(id)); }
+  vote(id, forProvider) { return this._tx(this._w().vote(id, !!forProvider)); }
+  resolve(id) { return this._tx(this._w().resolve(id)); }
+}
+
+// $VELUM staking for Guardians and Router Compute (24 h unstake cooldown). Amounts in $VELUM (18 decimals) or strings.
+export class VelumStaking {
+  constructor({ signer, provider, address = STAKING_ADDRESS } = {}) {
+    this.signer = signer;
+    this.provider = provider || signer?.provider || elysiumProvider();
+    this.read = new ethers.Contract(address, STAKING_ABI, this.provider);
+    this.c = signer ? new ethers.Contract(address, STAKING_ABI, signer) : null;
+    this.address = address;
+  }
+  static units(v) { return typeof v === "bigint" ? v : ethers.parseUnits(String(v), 18); }
+  async info(who) {
+    who = who || (await this.signer.getAddress());
+    const [active, total] = await Promise.all([this.read.activeStake(who), this.read.totalStaked()]);
+    return { address: who, active: ethers.formatUnits(active, 18), total: ethers.formatUnits(total, 18), routerComputePerDayUsdc: Number(((active / (100_000n * 10n ** 18n)) * 10_000n > 1_000_000n ? 1_000_000n : (active / (100_000n * 10n ** 18n)) * 10_000n)) / 1e6 };
+  }
+  async stake(amount) {
+    const v = VelumStaking.units(amount), me = await this.signer.getAddress();
+    const tok = new ethers.Contract(VELUM_TOKEN, ERC20_ABI, this.signer);
+    if ((await tok.allowance(me, this.address)) < v) await (await tok.approve(this.address, v)).wait();
+    const tx = await this.c.stake(v); await tx.wait(); return { hash: tx.hash };
+  }
+  async requestWithdraw(amount) { const tx = await this.c.requestWithdraw(VelumStaking.units(amount)); await tx.wait(); return { hash: tx.hash }; }
+  async withdraw() { const tx = await this.c.withdraw(); await tx.wait(); return { hash: tx.hash }; }
+}
