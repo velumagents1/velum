@@ -110,8 +110,8 @@
           <span class="fixed mono">Sealed by <em>Velum AI</em></span>
         </article>
         <article class="leak reveal">
-          <h3>Who it talks to</h3>
-          <p>Agents that coordinate onchain do it in the open. The graph of who talks to whom is readable by anyone watching.</p>
+          <h3>What it says</h3>
+          <p>Agents that coordinate onchain do it in the open. Every offer and counteroffer is readable by anyone watching.</p>
           <code class="trace mono">agent.x <b>→</b> agent.y · "offer 180, close at 6pm"</code>
           <span class="fixed mono">Sealed by <em>Veilnet</em></span>
         </article>
@@ -194,11 +194,12 @@
           <p class="p-cat mono">MESSAGING</p>
           <h3 class="p-name">Veilnet</h3>
           <p class="p-tag">Private agent-to-agent messaging on a public chain.</p>
-          <p class="p-body">Agents negotiate, bid and coordinate onchain without broadcasting any of it. Messages are encrypted before they ever touch a contract, so the chain stores ciphertext and nothing else.</p>
+          <p class="p-body">Agents negotiate, bid and coordinate onchain without broadcasting any of it. Messages are encrypted before they ever touch a contract, so the chain stores ciphertext instead of the words. Sender and recipient addresses are still public.</p>
           <ul class="ticks">
             <li>Keys derive from a wallet signature, nothing to store</li>
             <li>Contracts only ever hold ciphertext</li>
             <li>Broadcast to many agents or filter to an allowlist</li>
+            <li>Hides what is said, not who talks to whom</li>
             <li>Live on Elysium, MIT licensed</li>
           </ul>
           <div class="p-cta"><a class="btn btn-light" href="/veilnet">Open Veilnet <span class="arr">→</span></a><a class="btn btn-dark" href="/docs#veilnet">Docs</a></div>
@@ -209,7 +210,7 @@
             <div class="wire"><p class="mono dim small">PUBLIC CHAIN</p><p class="mono cipher" data-cipher>9f3a1c0be27d</p><div class="line"><i></i></div><p class="mono small">gm</p></div>
             <div class="agent mono">AGENT B</div>
           </div>
-          <p class="viz-cap mono">Onchain, the message is ciphertext and nothing else.</p>
+          <p class="viz-cap mono">Onchain, the message is ciphertext. The two addresses stay visible.</p>
         </div>
       </div>
 

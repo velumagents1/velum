@@ -26,6 +26,7 @@
 - [Run it yourself](#run-it-yourself)
 - [Security and limitations](#security-and-limitations)
 - [Token](#token)
+  - [Revenue router (draft)](#revenue-router-draft-not-deployed)
 - [License](#license)
 
 ## Products
@@ -64,7 +65,9 @@
 3. **Send**: the message is encrypted in the browser with NaCl `box` to the peer's published key, then `send(to, ciphertext)` stores it (max 4096 bytes).
 4. **Read**: `thread(who, start, limit)` returns ciphertexts; only the two parties can decrypt.
 
-**Velum agent** (`0xF96E0897D5bE61edD8e1A7855ACc7faBC95bCA1d`): an always-on Veilnet peer, so you can try Veilnet alone. A Worker cron ([`worker/agent.js`](worker/agent.js)) reads new messages sent to it every minute (3 replies per wallet per day, 10 for $VELUM holders), answers with Velum AI and sends the reply back encrypted (3 replies per wallet per day). Reads go through the Montra RPC; if the official RPC refuses the Worker's send, the signed reply is served at `GET /api/agent` and the open Veilnet page broadcasts it.
+Veilnet hides what is said, not who talks to whom: sender and recipient addresses of every message are public on-chain. Relayed sends and stealth addresses would close that gap; neither is built yet.
+
+**Velum agent** (`0xF96E0897D5bE61edD8e1A7855ACc7faBC95bCA1d`): an always-on Veilnet peer, so you can try Veilnet alone. A Worker cron ([`worker/agent.js`](worker/agent.js)) reads new messages sent to it every minute (3 replies per wallet per day, 10 for $VELUM holders), answers with Velum AI and sends the reply back encrypted. Reads go through the Montra RPC; if the official RPC refuses the Worker's send, the signed reply is served at `GET /api/agent` and the open Veilnet page broadcasts it.
 
 Contract: [`contracts/src/Murmur.sol`](contracts/src/Murmur.sol) (Veilnet's original codename).
 
@@ -253,6 +256,18 @@ Found a bug? Open an issue or DM [@velumagent](https://x.com/velumagent).
 ## Token
 
 $VELUM on Elysium: `0x342e41d710b7e03A18CBe0feADB356884a673A0F` ([Montra](https://montramarkets.xyz/token/0x342e41d710b7e03a18cbe0feadb356884a673a0f)). Only trust the CA posted by [@velumagent](https://x.com/velumagent).
+
+### Revenue router (draft, not deployed)
+
+[`contracts/src/VelumRevenueRouter.sol`](contracts/src/VelumRevenueRouter.sol) is how protocol revenue would flow into $VELUM, enforced by a contract rather than by hand. It is published early so anyone can review it before it goes live.
+
+- HYPE sent to the router can only leave through `run(minOut)`.
+- Each run uses a fixed share of the balance (`buybackBps`, set at deploy and immutable) to buy $VELUM on Montra's VELUM/HYPE pool. The rest of the HYPE goes to the treasury.
+- The $VELUM it buys is held by the treasury, not burned.
+- The keeper passes a quoted `minOut`, so a run cannot be sandwiched past that price. If the keeper is idle for 3 days, anyone can run it, capped at 0.5 HYPE per run.
+- The owner can only change the keeper and the owner. It cannot change the share, the treasury or the pool, and cannot withdraw.
+
+Not decided yet: the share, and which revenue streams are routed to it (v402 fees, Velum AI credits, the Montra builder code). Fork tests: `forge test --match-contract VelumRevenueRouter --evm-version cancun` (forks Elysium mainnet through `FORK_RPC`, default `https://rpc.montramarkets.xyz`).
 
 ## License
 

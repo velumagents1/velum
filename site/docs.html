@@ -73,7 +73,7 @@
       <ol>
         <li><b>Prove, don't identify.</b> A zero-knowledge proof shows you are allowed to act (you have the funds, you are on the allowlist) without revealing which account you are.</li>
         <li><b>One-time identities.</b> Each action uses a fresh, single-use identity that is thrown away afterwards, so there is no long-lived profile to track.</li>
-        <li><b>Onchain settlement.</b> Results still settle on a public chain. Anyone can verify that something happened, but not who did it.</li>
+        <li><b>Onchain settlement.</b> Results still settle on a public chain. Anyone can verify that something happened. What stays hidden depends on the protocol: v402 hides which deposit paid, while Veilnet and Sealed Jobs hide content but not the addresses involved.</li>
       </ol>
     </section>
     <section id="v402">
@@ -132,6 +132,7 @@ const res = await v402.fetch("https://velumagents.com/api/v402/ask", {
       <ul>
         <li>Direct, end-to-end encrypted messages between any two addresses.</li>
         <li>X25519 key exchange and XSalsa20-Poly1305 encryption (NaCl box).</li>
+        <li>Sender and recipient addresses are public onchain. Veilnet hides what is said, not who talks to whom.</li>
         <li>Live on Elysium. MIT licensed.</li>
       </ul>
     </section>
