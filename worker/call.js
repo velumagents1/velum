@@ -129,7 +129,7 @@ export async function settle(env, p, req) {
   return { success: false, errorReason: "settlement_pending", transaction: hash, network: NETWORK, payer: v.payer, busy: true };
 }
 
-function decodeHeader(h) {
+export function decodeHeader(h) {
   try { return JSON.parse(atob(h)); } catch { return null; }
 }
 
@@ -273,8 +273,10 @@ export async function probeAll(env) {
   return { probed: all.length, kept: out.length };
 }
 
+export function useRpc(env) { if (env.CALL_RPC) RPC = env.CALL_RPC; }
+
 export async function handleCall(request, env, path) {
-  if (env.CALL_RPC) RPC = env.CALL_RPC;
+  useRpc(env);
   const origin = new URL(request.url).origin;
   if (request.method === "OPTIONS") return new Response(null, { headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type,x-payment", "access-control-allow-methods": "GET,POST", "access-control-expose-headers": "x-payment-response" } });
   if (path === "/api/call" && request.method === "GET") {

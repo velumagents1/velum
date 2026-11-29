@@ -1,0 +1,8 @@
+.rt-stats{font-size:12px;line-height:1.8;color:#bbb}
+.rt-stats b{color:#fff;font-weight:500}
+.rt-stats p{margin:0}
+.rt-top{display:flex;gap:8px}
+.rt-top .btn{flex:1;justify-content:center}
+.rt-m{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.rt-m code{font-size:11px;color:var(--dim)}
+.rt-m .amt{white-space:nowrap}

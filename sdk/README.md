@@ -77,6 +77,21 @@ await call.list({ name, url, method: "POST", description }); // list your x402 A
 
 Payments are signed, not sent: the facilitator pays the gas through `VelumPay`. The first payment also signs a USDC permit (cap 10 USDC by default).
 
+## Router (OpenAI-compatible)
+
+```js
+import { VelumRouter } from "@velumagents/sdk";
+import OpenAI from "openai";
+
+const router = new VelumRouter({ signer });        // ethers signer on Elysium
+const apiKey = await router.createKey();             // wallet signature, no gas
+await router.topup(1);                               // 1 USDC credit via Call (optional if you stake $VELUM)
+const ai = new OpenAI({ baseURL: router.baseURL, apiKey });
+const r = await ai.chat.completions.create({ model: "deepseek/deepseek-v3.2", messages: [{ role: "user", content: "gm" }] });
+```
+
+Usage is paid from daily Compute first (0.01 USDC per day per 100,000 $VELUM staked, max 1 USDC), then credit. `router.me()` shows both.
+
 ## Contracts (Elysium, chain 99901)
 
 | | |

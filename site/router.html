@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Router — Velum</title>
+<meta name="description" content="Velum Router: OpenAI-compatible LLM API. Daily Compute from staked $VELUM, or prepaid USDC.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Velum">
+<meta property="og:url" content="https://velumagents.com/router">
+<meta property="og:title" content="Router — Velum">
+<meta property="og:description" content="OpenAI-compatible LLMs paid by $VELUM stake or USDC.">
+<meta property="og:image" content="https://velumagents.com/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@velumagent">
+<meta name="twitter:title" content="Router — Velum">
+<meta name="twitter:description" content="OpenAI-compatible LLMs paid by $VELUM stake or USDC.">
+<meta name="twitter:image" content="https://velumagents.com/assets/og.jpg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.v2.css">
+<link rel="stylesheet" href="/veilnet.v1.css">
+<link rel="stylesheet" href="/sealed.v1.css">
+</head>
+<link rel="stylesheet" href="/tasks.v1.css">
+<link rel="stylesheet" href="/call.v1.css">
+<link rel="stylesheet" href="/router.v1.css">
+</head>
+<body>
+<header class="nav scrolled">
+  <a class="brand" href="/"><img class="brand-logo" src="/favicon.svg" alt="" width="34" height="34"><span class="brand-mark">VELUM</span><span class="brand-sub">Router · Elysium</span></a>
+  <nav class="links" id="links">
+    <a href="/#products">Products</a>
+    <a href="/sealed">Sealed Jobs</a>
+    <a href="/launch">Launch</a>
+    <a href="/tasks">Tasks</a>
+    <a href="/call">Call</a>
+    <a href="/router" class="on">Router</a>
+    <a href="/docs#router">Docs</a>
+    <a class="nav-x" href="https://github.com/velumagents1/velum" target="_blank" rel="noopener" aria-label="Velum on GitHub"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg><span class="nav-x-t">GitHub</span></a>
+    <a class="nav-x" href="https://x.com/velumagent" target="_blank" rel="noopener" aria-label="Velum on X"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span class="nav-x-t">@velumagent</span></a>
+  </nav>
+  <button class="btn btn-light nav-cta" id="connect">Connect wallet</button>
+  <button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button>
+</header>
+
+
+<canvas class="tk-field" id="field" aria-hidden="true"></canvas>
+<main class="wrap mm">
+  <section class="mm-head">
+    <p class="eyebrow mono"><span class="dim">ROUTER · OPENAI-COMPATIBLE</span><span class="chain-pill"><i class="dot"></i>LIVE ON ELYSIUM</span></p>
+    <h1 class="mm-title">One key, five models.<br>Paid by stake or USDC.<i class="tk-caret" aria-hidden="true"></i></h1>
+    <p class="mm-sub">Point any OpenAI SDK at Velum. Staked $VELUM gives you free Compute every day, and USDC top-ups cover the rest. Sign in with your wallet. No email, no card, and providers that train on prompts are excluded.</p>
+  </section>
+
+  <section class="tk-flow mono" aria-hidden="true">
+    <div class="tk-way"><span class="tk-node">STAKE $VELUM</span><span class="tk-wire"><i></i><i></i><i></i><b>DAILY COMPUTE</b></span><span class="tk-node on">KEY</span></div>
+    <div class="tk-way"><span class="tk-node">USDC TOP-UP</span><span class="tk-wire"><i></i><i></i><i></i><b>X402 · NO GAS</b></span><span class="tk-node on">CREDIT</span></div>
+  </section>
+  <div class="tk-band mono" aria-hidden="true"><div class="tk-band-in"><span>/V1/CHAT/COMPLETIONS</span><span>STREAMING</span><span>LLAMA · DEEPSEEK · QWEN · GPT</span><span>0.01 USDC / DAY PER 100K STAKED</span><span>NO TRAINING ON PROMPTS</span><span>COST + 10%</span><span>/V1/CHAT/COMPLETIONS</span><span>STREAMING</span><span>LLAMA · DEEPSEEK · QWEN · GPT</span><span>0.01 USDC / DAY PER 100K STAKED</span><span>NO TRAINING ON PROMPTS</span><span>COST + 10%</span></div></div>
+
+  <div class="mm-bar mono"><span class="mm-me" id="me">Connect a wallet on Elysium to create a key</span></div>
+
+  <section class="sj-app">
+    <div class="tk-side">
+      <div class="sj-new">
+        <p class="side-h mono">YOUR KEY</p>
+        <button class="btn btn-light" id="k-new">Sign &amp; create key <span class="arr">→</span></button>
+        <div id="k-show" hidden><p class="sj-hint mono">Copy it now. It is only shown once. A new key revokes the old one.</p><pre class="cl-out mono" id="k-val"></pre><button class="btn btn-dark" id="k-copy">Copy</button></div>
+        <label class="sj-f"><span class="mono">Key on this browser</span><input id="k-in" class="mono" placeholder="vr_…" spellcheck="false" autocomplete="off"></label>
+        <div class="rt-stats mono" id="stats"><p class="dim">Paste or create a key to see your usage.</p></div>
+      </div>
+      <div class="sj-new">
+        <p class="side-h mono">TOP UP CREDIT</p>
+        <div class="rt-top"><button class="btn btn-dark" data-top="1">1 USDC</button><button class="btn btn-dark" data-top="5">5 USDC</button><button class="btn btn-dark" data-top="20">20 USDC</button></div>
+        <p class="sj-hint mono">Paid with Call: you sign, Velum pays the gas. Credit goes to the paying wallet and works with any key it creates.</p>
+        <p class="sj-hint mono">Compute: 0.01 USDC per day for each 100,000 $VELUM staked (max 1 USDC/day). <a href="/tasks">Stake on /tasks</a>.</p>
+      </div>
+    </div>
+    <div class="sj-list">
+      <div class="sj-list-h mono"><span>MODELS</span><span class="dim">USDC PER 1M TOKENS · IN / OUT</span></div>
+      <div id="models" class="sj-jobs"><p class="mm-empty mono">Loading models…</p></div>
+      <div class="cl-code mono">
+        <p class="side-h">OPENAI SDK</p>
+<pre>import OpenAI from "openai";
+const ai = new OpenAI({ baseURL: "https://velumagents.com/api/router/v1", apiKey: "vr_…" });
+const r = await ai.chat.completions.create({
+  model: "meta-llama/llama-3.3-70b-instruct",
+  messages: [{ role: "user", content: "gm" }],
+});</pre>
+        <p class="side-h" style="margin-top:14px">CURL</p>
+<pre>curl https://velumagents.com/api/router/v1/chat/completions \
+  -H "authorization: Bearer vr_…" -H "content-type: application/json" \
+  -d '{"model":"deepseek/deepseek-v3.2","messages":[{"role":"user","content":"gm"}]}'</pre>
+      </div>
+    </div>
+  </section>
+  <p class="mm-foot mono">Staking <a href="https://elyscan.live/address/0xD918fdabb29aB58dbC533769B622b5f856d8C21e" target="_blank" rel="noopener">0xD918…C21e</a> · API <a href="/api/router" target="_blank">/api/router</a> · Models served through OpenRouter with data collection off</p>
+</main>
+<div class="toast mono" id="toast"></div>
+<script type="module" src="/router.v1.js"></script>
+<script src="/tasks.fx.v1.js" defer></script>
+</body>
+</html>

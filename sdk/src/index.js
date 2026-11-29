@@ -326,3 +326,41 @@ export class VelumCall {
     return d;
   }
 }
+
+// Velum Router: OpenAI-compatible LLM endpoint. Use any OpenAI client with { baseURL: router.baseURL, apiKey }.
+export class VelumRouter {
+  constructor({ signer, provider, base = ELYSIUM.base, fetch: f } = {}) {
+    this.signer = signer;
+    this.base = base;
+    this.baseURL = base + "/api/router/v1";
+    this._fetch = f || globalThis.fetch.bind(globalThis);
+    this.call = signer ? new VelumCall({ signer, provider, base, fetch: f }) : null;
+    this.key = null;
+  }
+  async createKey() {
+    if (!this.signer) throw new Error("VelumRouter: signer required");
+    const address = await this.signer.getAddress();
+    const issued = new Date().toISOString();
+    const signature = await this.signer.signMessage(`Velum Router key\n\nAddress: ${address}\nIssued: ${issued}`);
+    const r = await this._fetch(this.baseURL + "/keys", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address, issued, signature }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "createKey failed");
+    this.key = d.key;
+    return d.key;
+  }
+  async me(key = this.key) { return (await this._fetch(this.baseURL + "/me", { headers: { authorization: "Bearer " + key } })).json(); }
+  async models() { return (await (await this._fetch(this.baseURL + "/models")).json()).data; }
+  async topup(amount = 1) {
+    if (!this.call) throw new Error("VelumRouter: signer required");
+    const r = await this.call.fetch(this.base + "/api/router/topup?amount=" + amount, { method: "POST" }, { maxValue: BigInt(amount) * 1_000_000n });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "topup failed");
+    return { ...d, transaction: r.payment?.transaction };
+  }
+  async chat(body, key = this.key) {
+    const r = await this._fetch(this.baseURL + "/chat/completions", { method: "POST", headers: { authorization: "Bearer " + key, "content-type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error?.message || "chat failed");
+    return d;
+  }
+}

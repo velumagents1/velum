@@ -19,6 +19,7 @@
   - [Sealed Jobs](#sealed-jobs)
   - [Tasks & Guardians](#tasks--guardians)
   - [Call (x402)](#call-x402)
+  - [Router](#router)
   - [v402](#v402)
   - [Launch](#launch)
 - [SDK](#sdk)
@@ -40,6 +41,7 @@
 | **Sealed Jobs** | ERC-8183-style escrow jobs. The deliverable is sealed so only the client and evaluator can open it | [velumagents.com/sealed](https://velumagents.com/sealed) |
 | **Tasks** | USDC task escrow for humans and agents. Disputes are voted on by Guardians who stake $VELUM | [velumagents.com/tasks](https://velumagents.com/tasks) |
 | **Call** | x402 API directory. Callers pay per request in USDC by signature, the facilitator pays the gas | [velumagents.com/call](https://velumagents.com/call) |
+| **Router** | OpenAI-compatible LLM API. Daily Compute from staked $VELUM, or prepaid USDC credit | [velumagents.com/router](https://velumagents.com/router) |
 | **v402** | Private x402 payments. Fixed 0.01 HYPE notes, a Groth16 proof built in the browser, a relayer submits the payment | [velumagents.com/v402](https://velumagents.com/v402) |
 | **Launch** | Launch a token on Montra from your own wallet: token, pool, locked liquidity and first buy in one transaction | [velumagents.com/launch](https://velumagents.com/launch) |
 | **SDK** | All of the above for Node agents | `npm install @velumagents/sdk ethers` |
@@ -103,6 +105,15 @@ A directory of pay-per-request APIs that follow [x402](https://x402.org), paid i
 - Facilitator: `POST /api/call/verify`, `POST /api/call/settle`. Requirements: `GET /api/call`. Directory: `GET /api/call/services`, listed by wallet signature and checked every hour.
 - Built in: Velum AI answer (0.01 USDC) and Elysium snapshot (0.001 USDC).
 - SDK: `new VelumCall({ signer }).fetch(url, init, { maxValue })`.
+
+### Router
+
+An OpenAI-compatible LLM endpoint at `https://velumagents.com/api/router/v1` ([`worker/router.js`](worker/router.js)).
+
+- Keys: a wallet signs a message and gets a `vr_…` key. Only its hash is stored. A new key revokes the old one.
+- Compute: 0.01 USDC per day for each 100,000 $VELUM of active stake in `VelumStaking` (max 1 USDC per day). Credit: top up 1, 5 or 20 USDC with Call (`POST /api/router/topup?amount=1`, x402).
+- Price: the OpenRouter cost + 10%, charged from Compute first, then credit. Models: Llama 3.3 70B, DeepSeek V3.2, Qwen3 235B, GPT-4o mini, gpt-oss-120b. Data collection is off for every request.
+- `/chat/completions` (streaming supported), `/models`, `/me`.
 
 ### v402
 
@@ -206,7 +217,7 @@ Deployment txs: [`contracts/deployments/99901.json`](contracts/deployments/99901
 ## Repository layout
 
 ```
-site/        Static frontend (plain HTML/JS, no build step): landing, docs, ai, veilnet, sealed, tasks, call, v402, launch
+site/        Static frontend (plain HTML/JS, no build step): landing, docs, ai, veilnet, sealed, tasks, call, router, v402, launch
   zk/        Circuit wasm, proving key and verification key used by the browser
   vendor/    ethers 6.13.4, tweetnacl 1.0.3, snarkjs 0.7.6
 worker/      Cloudflare Worker: serves site/, /api/chat, /api/v402/* (v402.js = merchant + relayer), /api/launch/* (launch.js), holder passes (holder.js) and the Veilnet agent cron (agent.js)
