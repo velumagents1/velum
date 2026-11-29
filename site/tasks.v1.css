@@ -1,0 +1,9 @@
+.tk-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.tk-m b{font-weight:500;color:#fff;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.tk-tabs{display:flex;gap:4px}
+.tk-tabs button{background:none;border:1px solid transparent;border-radius:999px;color:var(--dim);font:inherit;font-size:10px;letter-spacing:.18em;padding:6px 10px;cursor:pointer}
+.tk-tabs button.on{border-color:var(--line2);color:#fff}
+.tag.s.Released{background:#fff;color:#000;border-color:#fff}
+.tag.s.Refunded,.tag.s.Split{color:var(--dim);border-style:dashed}
+.tag.s.Disputed{border-color:#fff}
+.job-x a{color:#fff}
