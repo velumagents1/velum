@@ -26,5 +26,8 @@
  "VelumTasksBlock": 12690024,
  "VelumPay": "0xEF87454af5e92370d9B0aa7a36b520e092E71B49",
  "VelumPayTx": "0xabd1ed6f8107ca7a72103febd11382d1aa8fffe061b80245b69b6836123866ff",
- "VelumPayBlock": 12699246
+ "VelumPayBlock": 12699246,
+ "VelumStakingRewards": "0x25403080424abE546d49921b5E3992ea75aAac3C",
+ "VelumStakingRewardsTx": "0x20ffd901552271726cf8df72178cb7735c6a50889d932bb7c5aa5ad27cf4bc72",
+ "VelumStakingRewardsBlock": 12896965
 }

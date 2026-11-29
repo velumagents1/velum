@@ -30,6 +30,7 @@
 - [Run it yourself](#run-it-yourself)
 - [Security and limitations](#security-and-limitations)
 - [Token](#token)
+  - [Staking](#staking)
   - [Revenue router (draft)](#revenue-router-draft-not-deployed)
 - [License](#license)
 
@@ -53,7 +54,7 @@
 
 - The browser talks to `/api/chat`, which streams from OpenRouter with `provider.data_collection: "deny"`. Prompts are not stored; chat history lives only in the browser tab.
 - Free tier: 25 messages per IP per day, tracked in Cloudflare KV under a salted hash of the IP.
-- $VELUM holders ([`worker/holder.js`](worker/holder.js)): the **Holder** button signs a gasless pass (`x-velum-pass: <address>.<day>.<signature>`, valid 7 days). The Worker verifies it, reads `balanceOf` on the $VELUM token (cached 10 min) and counts free messages per wallet instead of per IP: 100 a day with 1,000,000+ $VELUM, 250 with 10,000,000+. The pass links the daily count to the wallet; prompts are still not stored.
+- $VELUM holders ([`worker/holder.js`](worker/holder.js)): the **Holder** button signs a gasless pass (`x-velum-pass: <address>.<day>.<signature>`, valid 7 days). The Worker verifies it, reads the wallet's $VELUM balance plus its stake in `VelumStakingRewards` and active Guardian stake in `VelumStaking` (cached 10 min) and counts free messages per wallet instead of per IP: 100 a day with 1,000,000+ $VELUM, 250 with 10,000,000+. The pass links the daily count to the wallet; prompts are still not stored.
 - Paid tier: the browser generates a random 32-byte access key. Its SHA-256 is the credits account. Anyone can top it up with `VelumCredits.deposit(bytes32 account)` (payable, HYPE). The server reads `deposited(account)` on-chain and tracks spend in KV. Free messages are used first.
 - Models and price per message once free messages run out:
 
@@ -216,6 +217,7 @@ Base URL: `https://velumagents.com`
 | v402 verifier (`V402Verifier.sol`) | `0x9B6f4cE527C87121fDb51B80eFBdc399b2b0629A` |
 | PoseidonT3 | `0xB40F05a9beDA9EE797082B99e7747064583c8DDb` |
 | v402 relayer (EOA) | `0xdbBC6C10DaAA8A591289A8A49994BF2b9aB6AFc8` |
+| Staking rewards (`VelumStakingRewards.sol`) | `0x25403080424abE546d49921b5E3992ea75aAac3C` |
 | Treasury (EOA) | `0xF9A4a41EaA7370DeA249E4D141d3F9C15470036E` |
 
 Deployment txs: [`contracts/deployments/99901.json`](contracts/deployments/99901.json). Explorer: [elyscan.live](https://elyscan.live). Public RPC: `https://rpc.elysium.kinetiq.xyz`.
@@ -300,13 +302,22 @@ Found a bug? Open an issue or DM [@velumagent](https://x.com/velumagent).
 
 $VELUM on Elysium: `0x342e41d710b7e03A18CBe0feADB356884a673A0F` ([Montra](https://montramarkets.xyz/token/0x342e41d710b7e03a18cbe0feadb356884a673a0f)). Only trust the CA posted by [@velumagent](https://x.com/velumagent).
 
+### Staking
+
+[`contracts/src/VelumStakingRewards.sol`](contracts/src/VelumStakingRewards.sol), live at [velumagents.com/stake](https://velumagents.com/stake). Stake $VELUM, earn $VELUM. No owner, no admin key, no lock, no minting.
+
+- Rewards are $VELUM sent to the contract (by the treasury now, by the revenue router's holder pool later). Any $VELUM beyond stakes and owed rewards is streamed to stakers pro rata over 7 days, so staking just before a top-up earns almost nothing.
+- Unstake and claim at any time. Rewards that stream while nobody is staked roll into the next stream.
+- Separate from Guardian staking (`VelumStaking.sol`, 24 hour unstake, no rewards) used by Tasks and Router. Holder perks count wallet + rewards stake + active Guardian stake.
+- Tests: `forge test --match-contract VelumStakingRewards --evm-version cancun` (unit + fuzz, plus a fork test with the real $VELUM token).
+
 ### Revenue router (draft, not deployed)
 
 [`contracts/src/VelumRevenueRouter.sol`](contracts/src/VelumRevenueRouter.sol) is how protocol revenue would flow into $VELUM, enforced by a contract rather than by hand. It is published early so anyone can review it before it goes live.
 
 - HYPE sent to the router can only leave through `run(minOut)`.
 - Each run uses a fixed share of the balance (`buybackBps`, set at deploy and immutable) to buy $VELUM on Montra's VELUM/HYPE pool. The rest of the HYPE goes to the treasury.
-- Of the $VELUM it buys, half is sent to the burn address (`0x…dEaD`) and half to a holder-benefit pool (`holderPool`, set at deploy). The 50/50 split is a constant.
+- Of the $VELUM it buys, half is sent to the burn address (`0x…dEaD`) and half to a holder-benefit pool (`holderPool`, set at deploy; the staking contract is the natural target). The 50/50 split is a constant.
 - The keeper passes a quoted `minOut`, so a run cannot be sandwiched past that price. If the keeper is idle for 3 days, anyone can run it, capped at 0.5 HYPE per run.
 - The owner can only change the keeper and the owner. It cannot change the share, the split, the treasury, the holder pool or the Montra pool, and cannot withdraw.
 
