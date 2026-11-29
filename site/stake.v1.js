@@ -19,13 +19,15 @@ const SABI = [
   "function rewardRate() view returns (uint256)", "function periodFinish() view returns (uint256)", "function pending() view returns (uint256)",
   "function totalRewardsAdded() view returns (uint256)", "function totalClaimed() view returns (uint256)",
   "function stake(uint256)", "function unstake(uint256)", "function claim() returns (uint256)", "function exit()", "function sync()",
+  "function owner() view returns (address)", "function withdrawable() view returns (uint256)", "function withdrawRewards(uint256,address)",
+  "event RewardsWithdrawn(address indexed to, uint256 amount, uint256 rate)",
   "event Staked(address indexed user, uint256 amount)", "event Unstaked(address indexed user, uint256 amount)",
   "event Claimed(address indexed user, uint256 amount)", "event RewardAdded(uint256 amount, uint256 rate, uint256 finish)",
 ];
 const TABI = ["function balanceOf(address) view returns (uint256)", "function allowance(address,address) view returns (uint256)", "function approve(address,uint256) returns (bool)"];
 const iface = new ethers.Interface(SABI);
-const TOPICS = ["Staked", "Unstaked", "Claimed", "RewardAdded"].map((n) => iface.getEvent(n).topicHash);
-const KIND = { Staked: "Stake", Unstaked: "Unstake", Claimed: "Claim", RewardAdded: "Reward" };
+const TOPICS = ["Staked", "Unstaked", "Claimed", "RewardAdded", "RewardsWithdrawn"].map((n) => iface.getEvent(n).topicHash);
+const KIND = { Staked: "Stake", Unstaked: "Unstake", Claimed: "Claim", RewardAdded: "Reward", RewardsWithdrawn: "Withdraw" };
 const staking = new ethers.Contract(CFG.staking, SABI, reader);
 const token = new ethers.Contract(CFG.token, TABI, reader);
 
@@ -80,6 +82,11 @@ async function refresh() {
         staking.balanceOf(S.me), staking.earned(S.me), token.balanceOf(S.me), token.allowance(S.me, CFG.staking),
       ]);
     }
+    if (S.me) {
+      const owner = await staking.owner();
+      d.isOwner = owner.toLowerCase() === S.me.toLowerCase();
+      if (d.isOwner) d.withdrawable = await staking.withdrawable();
+    }
     S.d = d; S.at = Date.now() / 1000;
     render();
   } catch (e) { console.error(e); }
@@ -110,7 +117,10 @@ function render() {
   $("s-ends").textContent = live ? "stream ends in " + left(d.finish - now) : d.pending > 0n ? fmt(d.pending) + " waiting to stream" : "waiting for a top-up";
   $("s-apr").textContent = live && d.total > 0n ? pct((d.rate * YEAR * 10000n) / d.total) : "—";
   $("s-added").textContent = fmt(d.added) + " $VELUM";
-  $("s-claimed").textContent = fmt(d.claimed) + " claimed so far";
+  const wd = S.log?.wd || 0n;
+  $("s-claimed").textContent = fmt(d.claimed) + " claimed so far" + (wd > 0n ? " · " + fmt(wd) + " taken back" : "");
+  $("own").hidden = !d.isOwner;
+  if (d.isOwner) { $("o-amt").textContent = fmt(d.withdrawable); $("o-go").disabled = busy0(); $("o-go").textContent = S.busy === "own" ? "Withdrawing…" : "Withdraw to owner wallet"; }
   $("wait").hidden = !(d.pending > 0n);
   $("w-amt").textContent = fmt(d.pending);
   if (S.me) {
@@ -131,6 +141,7 @@ function render() {
   $("claim").textContent = S.busy === "claim" ? "Claiming…" : "Claim rewards";
   $("exit").textContent = S.busy === "exit" ? "Leaving…" : "Unstake all + claim";
 }
+function busy0() { return !!S.busy; }
 function tick() { if (S.me && S.d) $("p-earned").textContent = fmt(liveEarned(), 4); }
 
 async function send(kind, fn) {
@@ -161,11 +172,11 @@ function go() {
 // Event log: cached in localStorage, then only new blocks are fetched.
 const CK = "velum:stake:" + CFG.staking.toLowerCase();
 function loadCache() {
-  try { const c = JSON.parse(localStorage.getItem(CK)); if (c?.v === 1) return { last: c.last, tape: c.tape, net: Object.fromEntries(Object.entries(c.net).map(([k, v]) => [k, BigInt(v)])) }; } catch {}
-  return { last: CFG.fromBlock - 1, tape: [], net: {} };
+  try { const c = JSON.parse(localStorage.getItem(CK)); if (c?.v === 2) return { last: c.last, tape: c.tape, wd: BigInt(c.wd || 0), net: Object.fromEntries(Object.entries(c.net).map(([k, v]) => [k, BigInt(v)])) }; } catch {}
+  return { last: CFG.fromBlock - 1, tape: [], wd: 0n, net: {} };
 }
 function saveCache(L) {
-  try { localStorage.setItem(CK, JSON.stringify({ v: 1, last: L.last, tape: L.tape, net: Object.fromEntries(Object.entries(L.net).map(([k, v]) => [k, v.toString()])) })); } catch {}
+  try { localStorage.setItem(CK, JSON.stringify({ v: 2, last: L.last, tape: L.tape, wd: (L.wd || 0n).toString(), net: Object.fromEntries(Object.entries(L.net).map(([k, v]) => [k, v.toString()])) })); } catch {}
 }
 async function getLogs(from, to) {
   const filter = { address: CFG.staking, topics: [TOPICS] };
@@ -190,8 +201,9 @@ async function doScan() {
       const logs = await getLogs(L.last + 1, head);
       for (const lg of logs) {
         const ev = iface.parseLog(lg); if (!ev) continue;
-        const user = ev.name === "RewardAdded" ? null : ethers.getAddress(ev.args.user);
+        const user = ev.name === "RewardAdded" || ev.name === "RewardsWithdrawn" ? null : ethers.getAddress(ev.args.user);
         const amt = ev.args.amount;
+        if (ev.name === "RewardsWithdrawn") L.wd = (L.wd || 0n) + amt;
         if (ev.name === "Staked") L.net[user] = (L.net[user] || 0n) + amt;
         if (ev.name === "Unstaked") { L.net[user] = (L.net[user] || 0n) - amt; if (L.net[user] <= 0n) delete L.net[user]; }
         L.tape.unshift({ k: KIND[ev.name], u: user, a: amt.toString(), b: lg.blockNumber, tx: lg.transactionHash, i: lg.index });
@@ -207,7 +219,7 @@ async function doScan() {
 }
 function renderLists() {
   const L = S.log; if (!L) return;
-  $("tape").innerHTML = L.tape.length ? L.tape.slice(0, 25).map((t) => `<li><span class="k ${t.k}">${t.k.toUpperCase()}</span>${t.u ? addrLink(t.u) : `<a href="${CFG.explorer}/tx/${t.tx}" target="_blank" rel="noopener">Top-up · 7d stream</a>`}<span class="v">${t.k === "Unstake" ? "−" : "+"}${fmt(BigInt(t.a))}</span><span class="t">${t.ts ? ago(t.ts) : "#" + t.b}</span></li>`).join("") : '<li class="sk-empty">No activity yet. Be the first to stake.</li>';
+  $("tape").innerHTML = L.tape.length ? L.tape.slice(0, 25).map((t) => `<li><span class="k ${t.k}">${t.k.toUpperCase()}</span>${t.u ? addrLink(t.u) : `<a href="${CFG.explorer}/tx/${t.tx}" target="_blank" rel="noopener">${t.k === "Withdraw" ? "Owner took back unstreamed rewards" : "Top-up · 7d stream"}</a>`}<span class="v">${t.k === "Unstake" || t.k === "Withdraw" ? "−" : "+"}${fmt(BigInt(t.a))}</span><span class="t">${t.ts ? ago(t.ts) : "#" + t.b}</span></li>`).join("") : '<li class="sk-empty">No activity yet. Be the first to stake.</li>';
   $("tape-n").textContent = L.tape.length ? `LAST ${Math.min(25, L.tape.length)}` : "";
   const top = Object.entries(L.net).sort((a, b) => (b[1] > a[1] ? 1 : b[1] < a[1] ? -1 : 0));
   const total = top.reduce((s, [, v]) => s + v, 0n);
@@ -226,6 +238,20 @@ $("amt").addEventListener("input", render);
 $("go").addEventListener("click", go);
 $("claim").addEventListener("click", () => send("claim", async (c) => { await wait(await c.claim(), "Claim"); toast("Rewards claimed"); }));
 $("exit").addEventListener("click", () => send("exit", async (c) => { await wait(await c.exit(), "Exit"); toast("Unstaked and claimed"); }));
+$("o-max").addEventListener("click", () => { if (S.d?.isOwner) $("o-in").value = ethers.formatEther(S.d.withdrawable); });
+$("o-go").addEventListener("click", () => {
+  const v = $("o-in").value.trim().replace(/,/g, "");
+  let a; try { a = v ? ethers.parseEther(v) : 0n; } catch { return toast("Amount is not a number"); }
+  if (a <= 0n) return toast("Enter an amount to withdraw");
+  send("own", async (c) => {
+    const [w, rate, total] = await Promise.all([staking.withdrawable(), staking.rewardRate(), staking.totalStaked()]);
+    const cap = total > 0n && w > rate * 120n ? w - rate * 120n : w;
+    if (a > cap) a = cap;
+    if (a <= 0n) throw new Error("Nothing left to withdraw");
+    await wait(await c.withdrawRewards(a, S.me), "Withdraw");
+    $("o-in").value = ""; toast("Withdrew " + fmt(a) + " $VELUM");
+  });
+});
 $("sync").addEventListener("click", () => send("sync", async (c) => { await wait(await c.sync(), "Start"); toast("Rewards are streaming"); }));
 $("connect").addEventListener("click", () => (S.me ? null : connect()));
 $("burger").onclick = () => { $("burger").classList.toggle("open"); $("links").classList.toggle("open"); };

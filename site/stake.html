@@ -84,6 +84,11 @@
         <p class="mono"><b id="w-amt"></b> $VELUM is waiting to stream. Anyone can start it.</p>
         <button class="btn btn-dark" id="sync" type="button">Start streaming</button>
       </div>
+      <div class="sk-wait" id="own" hidden>
+        <p class="mono">Owner · <b id="o-amt"></b> $VELUM has not streamed yet and can be taken back. Stakes and earned rewards stay with stakers.</p>
+        <div class="sk-amt"><input id="o-in" class="mono" inputmode="decimal" placeholder="0" autocomplete="off"><button type="button" class="sk-max mono" id="o-max">MAX</button></div>
+        <button class="btn btn-dark" id="o-go" type="button">Withdraw to owner wallet</button>
+      </div>
       <p class="sj-hint mono">Any $VELUM sent to the contract is streamed to stakers pro rata over the next 7 days. You earn from the moment you stake, so staking right before a top-up earns almost nothing. Unstaking is instant. No minting: rewards only come from $VELUM that was sent in. Not audited.</p>
       <a class="sj-hint mono sk-buy" href="https://montramarkets.xyz/token/0x342e41d710b7e03a18cbe0feadb356884a673a0f" target="_blank" rel="noopener">Need $VELUM? Buy on Montra ↗</a>
     </div>
