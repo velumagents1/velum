@@ -2,7 +2,7 @@ import { ethers } from "/vendor/ethers-6.13.4.min.js";
 
 const CFG = Object.assign({
   chainId: 99901, chainHex: "0x1863d", name: "Elysium", rpc: "https://rpc.elysium.kinetiq.xyz", explorer: "https://elyscan.live",
-  staking: "0x25403080424abE546d49921b5E3992ea75aAac3C", token: "0x342e41d710b7e03A18CBe0feADB356884a673A0F", fromBlock: 12896965,
+  staking: "0x2BA7D8ac30f0cd87B77F26B67F7538EC9b7e371B", token: "0x342e41d710b7e03A18CBe0feADB356884a673A0F", fromBlock: 12972791,
   logRpcs: ["https://rpc.elysium.kinetiq.xyz"], logStep: 500000,
 }, window.VELUM_CFG || {});
 const $ = (id) => document.getElementById(id);
@@ -229,7 +229,7 @@ $("exit").addEventListener("click", () => send("exit", async (c) => { await wait
 $("sync").addEventListener("click", () => send("sync", async (c) => { await wait(await c.sync(), "Start"); toast("Rewards are streaming"); }));
 $("connect").addEventListener("click", () => (S.me ? null : connect()));
 $("burger").onclick = () => { $("burger").classList.toggle("open"); $("links").classList.toggle("open"); };
-$("foot").innerHTML = `Contract <a href="${CFG.explorer}/address/${CFG.staking}" target="_blank" rel="noopener">${short(CFG.staking)}</a> · <a href="https://github.com/velumagents1/velum/blob/main/contracts/src/VelumStakingRewards.sol" target="_blank" rel="noopener">source</a> · no owner · no lock · not audited`;
+$("foot").innerHTML = `Contract <a href="${CFG.explorer}/address/${CFG.staking}" target="_blank" rel="noopener">${short(CFG.staking)}</a> · <a href="https://github.com/velumagents1/velum/blob/main/contracts/src/VelumStakingRewards.sol" target="_blank" rel="noopener">source</a> · no lock · not audited`;
 
 refresh(); scan();
 setInterval(refresh, 15000);

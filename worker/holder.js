@@ -3,7 +3,7 @@
 import { verifyMessage, getAddress } from "ethers";
 
 export const VELUM_TOKEN = "0x342e41d710b7e03A18CBe0feADB356884a673A0F";
-export const VELUM_STAKING_REWARDS = "0x25403080424abE546d49921b5E3992ea75aAac3C";
+export const VELUM_STAKING_REWARDS = "0x2BA7D8ac30f0cd87B77F26B67F7538EC9b7e371B";
 export const VELUM_GUARDIAN_STAKING = "0xD918fdabb29aB58dbC533769B622b5f856d8C21e";
 const E18 = 10n ** 18n;
 export const TIERS = [

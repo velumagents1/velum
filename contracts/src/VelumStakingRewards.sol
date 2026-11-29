@@ -8,7 +8,9 @@ interface IERC20 {
 }
 
 /// @title VelumStakingRewards
-/// @notice Stake $VELUM, earn $VELUM. Separate from VelumStaking (Guardian stake for Tasks). No owner, no admin, no lock, no minting.
+/// @notice Stake $VELUM, earn $VELUM. Separate from VelumStaking (Guardian stake for Tasks). No lock, no minting.
+/// Stakes and rewards already earned can only be withdrawn by their staker. The owner can only
+/// take back reward $VELUM that has not streamed yet (`withdrawable`).
 /// Rewards are $VELUM that someone sends in (the treasury, or the revenue router's holder
 /// pool). Any $VELUM in the contract beyond stakes and owed rewards is picked up
 /// automatically and streamed to stakers pro rata over the next 7 days, so staking right
@@ -18,6 +20,7 @@ contract VelumStakingRewards {
     uint256 private constant P = 1e18;
 
     IERC20 public immutable token;
+    address public owner;
 
     uint256 public totalStaked;
     mapping(address => uint256) public balanceOf;
@@ -39,11 +42,14 @@ contract VelumStakingRewards {
     event Unstaked(address indexed user, uint256 amount);
     event Claimed(address indexed user, uint256 amount);
     event RewardAdded(uint256 amount, uint256 rate, uint256 finish);
+    event RewardsWithdrawn(address indexed to, uint256 amount, uint256 rate);
+    event OwnerChanged(address indexed owner);
 
     error Zero();
     error TooMuch();
     error TransferFailed();
     error Reentrant();
+    error NotOwner();
 
     modifier guarded() {
         if (locked) revert Reentrant();
@@ -52,9 +58,11 @@ contract VelumStakingRewards {
         locked = false;
     }
 
-    constructor(address token_) {
+    constructor(address token_, address owner_) {
         if (token_ == address(0)) revert Zero();
         token = IERC20(token_);
+        owner = owner_;
+        emit OwnerChanged(owner_);
     }
 
     function lastTimeRewardApplicable() public view returns (uint256) {
@@ -76,6 +84,12 @@ contract VelumStakingRewards {
         uint256 held = totalStaked + rewardReserve;
         uint256 idle = totalStaked == 0 ? (lastTimeRewardApplicable() - _min(lastUpdate, lastTimeRewardApplicable())) * rewardRate : 0;
         return bal + idle > held ? bal + idle - held : 0;
+    }
+
+    /// @notice Reward $VELUM the owner can take back: not streaming yet plus the unstreamed rest of the current stream.
+    function withdrawable() public view returns (uint256) {
+        uint256 t = block.timestamp;
+        return pending() + (t < periodFinish ? (periodFinish - t) * rewardRate : 0);
     }
 
     function stake(uint256 amount) external guarded {
@@ -126,6 +140,33 @@ contract VelumStakingRewards {
         _update(address(0));
         _call(abi.encodeCall(IERC20.transferFrom, (msg.sender, address(this), amount)));
         _sync();
+    }
+
+    /// @notice Owner only. Takes back reward $VELUM that has not streamed yet. Stakes and earned rewards stay.
+    function withdrawRewards(uint256 amount, address to) external guarded {
+        if (msg.sender != owner) revert NotOwner();
+        if (amount == 0 || to == address(0)) revert Zero();
+        _update(address(0));
+        uint256 bal = token.balanceOf(address(this));
+        uint256 held = totalStaked + rewardReserve;
+        uint256 idle = bal > held ? bal - held : 0;
+        uint256 rest = block.timestamp < periodFinish ? periodFinish - block.timestamp : 0;
+        uint256 left = rest * rewardRate;
+        if (amount > idle + left) revert TooMuch();
+        if (amount > idle) {
+            uint256 cut = amount - idle;
+            rewardReserve -= cut;
+            rewardRate = (left - cut) / rest;
+        }
+        _call(abi.encodeCall(IERC20.transfer, (to, amount)));
+        emit RewardsWithdrawn(to, amount, rewardRate);
+    }
+
+    /// @notice Owner only. Pass address(0) to renounce.
+    function setOwner(address owner_) external {
+        if (msg.sender != owner) revert NotOwner();
+        owner = owner_;
+        emit OwnerChanged(owner_);
     }
 
     /// @notice Start streaming any $VELUM that was sent here directly.

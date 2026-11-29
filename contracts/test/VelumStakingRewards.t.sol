@@ -21,11 +21,12 @@ contract VelumStakingRewardsTest is Test {
     address A = address(0xA11CE);
     address B = address(0xB0B);
     address TREASURY = address(0x7EA5);
+    address OWNER = address(0x0E1);
 
     function setUp() public {
         vm.warp(1_800_000_000);
         t = new MockToken();
-        s = new VelumStakingRewards(address(t));
+        s = new VelumStakingRewards(address(t), OWNER);
         for (uint256 i; i < 3; i++) {
             address u = [A, B, TREASURY][i];
             t.mint(u, 1_000_000 ether);
@@ -131,6 +132,74 @@ contract VelumStakingRewardsTest is Test {
         assertEq(s.claim(), 0);
     }
 
+    function test_ownerWithdrawsIdleRewards() public {
+        vm.prank(TREASURY); t.transfer(address(s), 500 ether);
+        assertEq(s.withdrawable(), 500 ether);
+        vm.prank(OWNER); s.withdrawRewards(500 ether, OWNER);
+        assertEq(t.balanceOf(OWNER), 500 ether);
+        assertEq(s.withdrawable(), 0);
+    }
+
+    function test_ownerWithdrawsOnlyUnstreamed() public {
+        _stake(A, 100 ether);
+        _fund(700 ether);
+        vm.warp(block.timestamp + 2 days);
+        uint256 earnedBefore = s.earned(A);
+        uint256 w = s.withdrawable();
+        assertApproxEqRel(w, 500 ether, 1e12);
+        vm.prank(OWNER); vm.expectRevert(VelumStakingRewards.TooMuch.selector); s.withdrawRewards(w + 1, OWNER);
+        vm.prank(OWNER); s.withdrawRewards(w, OWNER);
+        assertEq(s.earned(A), earnedBefore);
+        vm.warp(block.timestamp + 10 days);
+        assertApproxEqAbs(s.earned(A), earnedBefore, 1e6);
+        vm.prank(A); s.exit();
+        assertApproxEqRel(t.balanceOf(A), 1_000_000 ether + 200 ether, 1e12);
+        _solvent();
+    }
+
+    function test_ownerPartialWithdrawSlowsStream() public {
+        _stake(A, 100 ether);
+        _fund(700 ether);
+        vm.warp(block.timestamp + 1 days);
+        vm.prank(OWNER); s.withdrawRewards(300 ether, OWNER);
+        vm.warp(block.timestamp + 6 days);
+        assertApproxEqRel(s.earned(A), 400 ether, 1e12);
+        _solvent();
+    }
+
+    function test_ownerCannotTouchStakes() public {
+        _stake(A, 100 ether);
+        assertEq(s.withdrawable(), 0);
+        vm.prank(OWNER); vm.expectRevert(VelumStakingRewards.TooMuch.selector); s.withdrawRewards(1, OWNER);
+    }
+
+    function test_onlyOwner() public {
+        vm.prank(TREASURY); t.transfer(address(s), 10 ether);
+        vm.prank(A); vm.expectRevert(VelumStakingRewards.NotOwner.selector); s.withdrawRewards(1 ether, A);
+        vm.prank(A); vm.expectRevert(VelumStakingRewards.NotOwner.selector); s.setOwner(A);
+        vm.prank(OWNER); s.setOwner(B);
+        vm.prank(B); s.withdrawRewards(1 ether, B);
+        vm.prank(B); s.setOwner(address(0));
+        vm.prank(B); vm.expectRevert(VelumStakingRewards.NotOwner.selector); s.withdrawRewards(1 ether, B);
+    }
+
+    function testFuzz_withdrawKeepsSolvency(uint96 a, uint96 r, uint32 dt, uint96 w) public {
+        a = uint96(bound(a, 1 ether, 1_000_000 ether)); r = uint96(bound(r, 1 ether, 1_000_000 ether));
+        _stake(A, a);
+        _fund(r);
+        vm.warp(block.timestamp + bound(dt, 0, 10 days));
+        uint256 e = s.earned(A);
+        uint256 max = s.withdrawable();
+        uint256 amt = bound(w, 0, max);
+        if (amt > 0) { vm.prank(OWNER); s.withdrawRewards(amt, OWNER); }
+        assertGe(s.earned(A), e);
+        _solvent();
+        vm.warp(block.timestamp + 8 days);
+        _solvent();
+        vm.prank(A); s.exit();
+        assertGe(t.balanceOf(A) + 1, 1_000_000 ether + e);
+    }
+
     function testFuzz_solvency(uint96 a, uint96 b, uint96 r, uint32 dt1, uint32 dt2) public {
         a = uint96(bound(a, 1, 500_000 ether));
         b = uint96(bound(b, 1, 500_000 ether));
@@ -156,7 +225,7 @@ contract VelumStakingRewardsForkTest is Test {
 
     function test_realVelumStakeFundExit() public {
         vm.createSelectFork(vm.envOr("FORK_RPC", string("https://rpc.montramarkets.xyz")));
-        VelumStakingRewards s = new VelumStakingRewards(VELUM);
+        VelumStakingRewards s = new VelumStakingRewards(VELUM, address(this));
         address u = address(0xA11CE);
         deal(VELUM, u, 2_000_000 ether);
         deal(VELUM, address(this), 70_000 ether);

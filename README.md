@@ -217,7 +217,7 @@ Base URL: `https://velumagents.com`
 | v402 verifier (`V402Verifier.sol`) | `0x9B6f4cE527C87121fDb51B80eFBdc399b2b0629A` |
 | PoseidonT3 | `0xB40F05a9beDA9EE797082B99e7747064583c8DDb` |
 | v402 relayer (EOA) | `0xdbBC6C10DaAA8A591289A8A49994BF2b9aB6AFc8` |
-| Staking rewards (`VelumStakingRewards.sol`) | `0x25403080424abE546d49921b5E3992ea75aAac3C` |
+| Staking rewards (`VelumStakingRewards.sol`) | `0x2BA7D8ac30f0cd87B77F26B67F7538EC9b7e371B` |
 | Treasury (EOA) | `0xF9A4a41EaA7370DeA249E4D141d3F9C15470036E` |
 
 Deployment txs: [`contracts/deployments/99901.json`](contracts/deployments/99901.json). Explorer: [elyscan.live](https://elyscan.live). Public RPC: `https://rpc.elysium.kinetiq.xyz`.
@@ -304,10 +304,11 @@ $VELUM on Elysium: `0x342e41d710b7e03A18CBe0feADB356884a673A0F` ([Montra](https:
 
 ### Staking
 
-[`contracts/src/VelumStakingRewards.sol`](contracts/src/VelumStakingRewards.sol), live at [velumagents.com/stake](https://velumagents.com/stake). Stake $VELUM, earn $VELUM. No owner, no admin key, no lock, no minting.
+[`contracts/src/VelumStakingRewards.sol`](contracts/src/VelumStakingRewards.sol), live at [velumagents.com/stake](https://velumagents.com/stake). Stake $VELUM, earn $VELUM. No lock, no minting.
 
 - Rewards are $VELUM sent to the contract (by the treasury now, by the revenue router's holder pool later). Any $VELUM beyond stakes and owed rewards is streamed to stakers pro rata over 7 days, so staking just before a top-up earns almost nothing.
 - Unstake and claim at any time. Rewards that stream while nobody is staked roll into the next stream.
+- The owner can take back reward $VELUM that has not streamed yet (`withdrawRewards`). It cannot touch stakes or rewards already earned.
 - Separate from Guardian staking (`VelumStaking.sol`, 24 hour unstake, no rewards) used by Tasks and Router. Holder perks count wallet + rewards stake + active Guardian stake.
 - Tests: `forge test --match-contract VelumStakingRewards --evm-version cancun` (unit + fuzz, plus a fork test with the real $VELUM token).
 

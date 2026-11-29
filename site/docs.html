@@ -242,11 +242,12 @@ velum stake info 0x…</code></pre>
     <section id="stake">
       <p class="kicker mono">TOKEN</p>
       <h2>Stake $VELUM</h2>
-      <p>Stake $VELUM at <a href="/stake">velumagents.com/stake</a> and earn $VELUM. The contract, <code>VelumStakingRewards</code> at <code>0x25403080424abE546d49921b5E3992ea75aAac3C</code>, has no owner, no admin key and no lock: only the staker can move a stake, and unstaking is instant.</p>
+      <p>Stake $VELUM at <a href="/stake">velumagents.com/stake</a> and earn $VELUM. The contract, <code>VelumStakingRewards</code> at <code>0x2BA7D8ac30f0cd87B77F26B67F7538EC9b7e371B</code>, has no lock: only the staker can move a stake or its earned rewards, and unstaking is instant.</p>
       <ul>
         <li>Rewards are $VELUM sent to the contract by the treasury or, later, by the revenue router's holder pool. Nothing is minted.</li>
         <li>Any $VELUM that arrives is streamed to stakers pro rata over the next 7 days. A top-up during a stream adds to what is left and restarts the 7 days. Staking right before a top-up earns only from the moment you stake.</li>
         <li>Sent tokens are picked up on the next stake, unstake or claim, or by anyone calling <code>sync()</code>. Rewards that stream while nobody is staked roll over into the next stream.</li>
+        <li>The contract owner can take back reward $VELUM that has not streamed yet (<code>withdrawRewards</code>). It cannot touch stakes or rewards already earned.</li>
         <li>The rate shown on /stake is the current stream annualized. It moves with every stake, unstake and top-up, and is not a promise of future rewards.</li>
         <li>This is separate from Guardian staking on <a href="/tasks">/tasks</a> (<code>VelumStaking</code>, 24 hour unstake, no rewards), which is used for Tasks disputes and Router Compute. Holder perks count both: wallet balance plus rewards stake plus active Guardian stake decide the Velum AI and Velum agent limits.</li>
         <li>Not audited. Source and tests: <a href="https://github.com/velumagents1/velum/blob/main/contracts/src/VelumStakingRewards.sol" target="_blank" rel="noopener">contracts/src/VelumStakingRewards.sol</a>.</li>
