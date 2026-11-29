@@ -263,11 +263,11 @@ $VELUM on Elysium: `0x342e41d710b7e03A18CBe0feADB356884a673A0F` ([Montra](https:
 
 - HYPE sent to the router can only leave through `run(minOut)`.
 - Each run uses a fixed share of the balance (`buybackBps`, set at deploy and immutable) to buy $VELUM on Montra's VELUM/HYPE pool. The rest of the HYPE goes to the treasury.
-- The $VELUM it buys is held by the treasury, not burned.
+- Of the $VELUM it buys, half is sent to the burn address (`0x…dEaD`) and half to a holder-benefit pool (`holderPool`, set at deploy). The 50/50 split is a constant.
 - The keeper passes a quoted `minOut`, so a run cannot be sandwiched past that price. If the keeper is idle for 3 days, anyone can run it, capped at 0.5 HYPE per run.
-- The owner can only change the keeper and the owner. It cannot change the share, the treasury or the pool, and cannot withdraw.
+- The owner can only change the keeper and the owner. It cannot change the share, the split, the treasury, the holder pool or the Montra pool, and cannot withdraw.
 
-Not decided yet: the share, and which revenue streams are routed to it (v402 fees, Velum AI credits, the Montra builder code). Fork tests: `forge test --match-contract VelumRevenueRouter --evm-version cancun` (forks Elysium mainnet through `FORK_RPC`, default `https://rpc.montramarkets.xyz`).
+Not decided yet: the buyback share, how the holder-benefit pool is distributed, and which revenue streams are routed to the router (v402 fees, Velum AI credits, the Montra builder code). Fork tests: `forge test --match-contract VelumRevenueRouter --evm-version cancun` (forks Elysium mainnet through `FORK_RPC`, default `https://rpc.montramarkets.xyz`).
 
 ## License
 

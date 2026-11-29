@@ -18,16 +18,23 @@ struct SwapExactIn {
     uint256 deadline;
 }
 
+interface IERC20Min {
+    function balanceOf(address) external view returns (uint256);
+    function transfer(address, uint256) external returns (bool);
+}
+
 interface IMontraRouter {
     function swapExactIn(SwapExactIn calldata p) external payable returns (uint256);
 }
 
 /// @title VelumRevenueRouter
 /// @notice Draft, not deployed. Velum revenue in HYPE lands here. Every run splits the
-/// balance at a fixed, immutable ratio (buybackBps): that share buys $VELUM on Montra and
-/// the $VELUM is sent to the treasury; the rest of the HYPE goes to the treasury too.
-/// Nothing else can move the HYPE. The share is set at deploy and cannot change.
+/// balance at a fixed, immutable ratio (buybackBps): that share buys $VELUM on Montra,
+/// the rest of the HYPE goes to the treasury. Of the $VELUM bought, half is sent to the
+/// burn address and half to the holder-benefit pool. Nothing else can move the funds.
 contract VelumRevenueRouter {
+    address public constant BURN = 0x000000000000000000000000000000000000dEaD;
+    uint16 public constant BURN_BPS = 5_000;
     uint256 public constant FALLBACK_DELAY = 3 days;
     uint256 public constant FALLBACK_MAX = 0.5 ether;
 
@@ -35,6 +42,7 @@ contract VelumRevenueRouter {
     address public immutable velum;
     address public immutable hook;
     address payable public immutable treasury;
+    address public immutable holderPool;
     uint16 public immutable buybackBps;
 
     address public owner;
@@ -43,11 +51,13 @@ contract VelumRevenueRouter {
     uint256 public totalIn;
     uint256 public totalBoughtBack;
     uint256 public totalVelumBought;
+    uint256 public totalBurned;
+    uint256 public totalToHolders;
     uint256 public totalToTreasury;
     bool private locked;
 
     event Received(address indexed from, uint256 amount);
-    event Run(address indexed caller, uint256 spent, uint256 velumBought, uint256 hypeToTreasury);
+    event Run(address indexed caller, uint256 spent, uint256 burned, uint256 toHolders, uint256 hypeToTreasury);
     event KeeperSet(address keeper);
     event OwnerSet(address owner);
 
@@ -56,13 +66,23 @@ contract VelumRevenueRouter {
     error NothingToRun();
     error TransferFailed();
     error Reentrant();
+    error Slippage();
 
-    constructor(address router_, address velum_, address hook_, address payable treasury_, uint16 buybackBps_, address keeper_) {
-        if (buybackBps_ > 10_000 || treasury_ == address(0) || velum_ == address(0) || router_ == address(0)) revert BadConfig();
+    constructor(
+        address router_,
+        address velum_,
+        address hook_,
+        address payable treasury_,
+        address holderPool_,
+        uint16 buybackBps_,
+        address keeper_
+    ) {
+        if (buybackBps_ > 10_000 || treasury_ == address(0) || holderPool_ == address(0) || velum_ == address(0) || router_ == address(0)) revert BadConfig();
         router = IMontraRouter(router_);
         velum = velum_;
         hook = hook_;
         treasury = treasury_;
+        holderPool = holderPool_;
         buybackBps = buybackBps_;
         owner = msg.sender;
         keeper = keeper_;
@@ -93,19 +113,31 @@ contract VelumRevenueRouter {
 
         uint256 buy = bal * buybackBps / 10_000;
         uint256 rest = bal - buy;
+        uint256 burned;
+        uint256 toHolders;
         if (buy > 0) {
-            bought = router.swapExactIn{value: buy}(
-                SwapExactIn(poolKey(), true, uint128(buy), minOut, treasury, block.timestamp)
+            IERC20Min token = IERC20Min(velum);
+            uint256 before = token.balanceOf(address(this));
+            router.swapExactIn{value: buy}(
+                SwapExactIn(poolKey(), true, uint128(buy), minOut, address(this), block.timestamp)
             );
+            bought = token.balanceOf(address(this)) - before;
+            if (bought < minOut) revert Slippage();
+            burned = bought * BURN_BPS / 10_000;
+            toHolders = bought - burned;
+            if (!token.transfer(BURN, burned)) revert TransferFailed();
+            if (!token.transfer(holderPool, toHolders)) revert TransferFailed();
             totalBoughtBack += buy;
             totalVelumBought += bought;
+            totalBurned += burned;
+            totalToHolders += toHolders;
         }
         if (rest > 0) {
             (bool ok,) = treasury.call{value: rest}("");
             if (!ok) revert TransferFailed();
             totalToTreasury += rest;
         }
-        emit Run(msg.sender, buy, bought, rest);
+        emit Run(msg.sender, buy, burned, toHolders, rest);
         locked = false;
     }
 
